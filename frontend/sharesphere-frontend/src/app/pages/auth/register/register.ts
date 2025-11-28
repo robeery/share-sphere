@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../../services/auth';
 
 @Component({
   selector: 'app-register',
@@ -15,7 +16,7 @@ export class RegisterComponent {
   registerForm: FormGroup;
   isSubmitted = false;
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.registerForm = this.fb.group({
       username: ['', [Validators.required, Validators.minLength(3)]],
       email: ['', [Validators.required, Validators.email]],
@@ -46,9 +47,15 @@ export class RegisterComponent {
     if (this.registerForm.invalid) {
       return;
     }
-
-    console.log('User Registered:', this.registerForm.value);
-    // Aici vei conecta backend-ul mai târziu
-    // this.router.navigate(['/login']);
+    this.authService.register(this.registerForm.value).subscribe({  
+      next: (response) => {
+        console.log('Registration successful:', response);
+        this.router.navigate(['/login']);
+      },
+      error: (error) => {
+        console.error('Registration failed:', error);
+        alert('Registration failed. Please try again.');
+      }
+    });
   }
 }
