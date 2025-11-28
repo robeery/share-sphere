@@ -1,21 +1,25 @@
 import { Routes } from '@angular/router';
-import { Login } from './pages/auth/login/login';
-import { Register } from './pages/auth/register/register';
-import { Dashboard } from './pages/dashboard/dashboard';
+
+// 1. Calea este către fișierul '.ts' (fără extensie în import)
+// 2. Numele importat trebuie să fie cel al CLASEI din fișier (RegisterComponent, nu Register)
+import { LoginComponent } from './pages/auth/login/login';
+import { RegisterComponent } from './pages/auth/register/register';
+import { Dashboard } from './pages/dashboard/dashboard'; 
 
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: '/login',
+    redirectTo: 'login',
     pathMatch: 'full'
   },
   {
     path: 'login',
-    component: Login
+    component: LoginComponent
   },
   {
     path: 'register',
-    component: Register
+    // Aici folosim clasa importată sus
+    component: RegisterComponent
   },
   {
     path: 'dashboard',
@@ -23,6 +27,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: '/login'
+    redirectTo: 'login'
   }
 ];
