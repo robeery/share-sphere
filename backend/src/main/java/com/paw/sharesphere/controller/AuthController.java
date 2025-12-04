@@ -21,10 +21,7 @@ public class AuthController {
     private JwtUtils jwtUtils;
 
     @Autowired
-    private com.paw.sharesphere.repository.UserRepository userRepository;
-
-    @Autowired
-    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private com.paw.sharesphere.service.UserService userService;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
@@ -40,15 +37,15 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
-        if (userRepository.findByEmail(registerRequest.getEmail()).isPresent()) {
+        if (userService.emailExists(registerRequest.getEmail())) {
             return ResponseEntity.badRequest().body("Email already in use");
         }
-        com.paw.sharesphere.model.User user = new com.paw.sharesphere.model.User();
-        user.setEmail(registerRequest.getEmail());
-        user.setPassword(passwordEncoder.encode(registerRequest.getPassword()));
-        user.setFirstName(registerRequest.getFirstName());
-        user.setLastName(registerRequest.getLastName());
-        userRepository.save(user);
+        userService.registerUser(
+            registerRequest.getEmail(),
+            registerRequest.getPassword(),
+            registerRequest.getFirstName(),
+            registerRequest.getLastName()
+        );
         return ResponseEntity.ok("User registered successfully");
     }
 }
