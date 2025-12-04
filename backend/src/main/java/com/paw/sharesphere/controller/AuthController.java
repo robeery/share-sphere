@@ -20,6 +20,9 @@ public class AuthController {
     @Autowired
     private JwtUtils jwtUtils;
 
+    @Autowired
+    private com.paw.sharesphere.service.UserService userService;
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
@@ -31,12 +34,34 @@ public class AuthController {
 
         return ResponseEntity.ok(new JwtResponse(jwtToken));
     }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody RegisterRequest registerRequest) {
+        if (userService.emailExists(registerRequest.getEmail())) {
+            return ResponseEntity.badRequest().body("Email already in use");
+        }
+        userService.registerUser(
+            registerRequest.getEmail(),
+            registerRequest.getPassword(),
+            registerRequest.getFirstName(),
+            registerRequest.getLastName()
+        );
+        return ResponseEntity.ok("User registered successfully");
+    }
 }
 
 @Data
 class LoginRequest {
     private String email;
     private String password;
+}
+
+@Data
+class RegisterRequest {
+    private String email;
+    private String password;
+    private String firstName;
+    private String lastName;
 }
 
 @Data
