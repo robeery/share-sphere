@@ -1,6 +1,7 @@
 package com.paw.sharesphere.model;
 import jakarta.persistence.*;
 import lombok.Data;
+import lombok.ToString;
 
 @Data
 @Entity

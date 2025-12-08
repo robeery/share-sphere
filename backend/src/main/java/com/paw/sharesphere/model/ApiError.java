@@ -1,12 +1,15 @@
 package com.paw.sharesphere.model;
 
+import lombok.Getter;
+
 import java.time.LocalDateTime;
 
+@Getter
 public class ApiError {
-    private int status;
-    private String error;
-    private String message;
-    private LocalDateTime timestamp;
+    private final int status;
+    private final String error;
+    private final String message;
+    private final LocalDateTime timestamp;
 
     public ApiError(int status, String error, String message) {
         this.status = status;
@@ -15,19 +18,4 @@ public class ApiError {
         this.timestamp = LocalDateTime.now();
     }
 
-    public int getStatus() {
-        return status;
-    }
-
-    public String getError() {
-        return error;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public LocalDateTime getTimestamp() {
-        return timestamp;
-    }
 }
