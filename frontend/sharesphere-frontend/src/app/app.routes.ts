@@ -4,7 +4,7 @@ import { Routes } from '@angular/router';
 // 2. Numele importat trebuie să fie cel al CLASEI din fișier (RegisterComponent, nu Register)
 import { LoginComponent } from './pages/auth/login/login';
 import { RegisterComponent } from './pages/auth/register/register';
-import { Dashboard } from './pages/dashboard/dashboard'; 
+import { Dashboard } from './pages/dashboard/dashboard';
 
 export const routes: Routes = [
   {
