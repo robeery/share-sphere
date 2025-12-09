@@ -5,6 +5,8 @@ import { Routes } from '@angular/router';
 import { LoginComponent } from './pages/auth/login/login';
 import { RegisterComponent } from './pages/auth/register/register';
 import { Dashboard } from './pages/dashboard/dashboard';
+import { authGuard } from './guards/auth.guard';
+import { publicGuard } from './guards/public.guard';
 
 export const routes: Routes = [
   {
@@ -14,16 +16,18 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    component: LoginComponent
+    component: LoginComponent,
+    canActivate: [publicGuard] // Prevent access if already logged in
   },
   {
     path: 'register',
-    // Aici folosim clasa importată sus
-    component: RegisterComponent
+    component: RegisterComponent,
+    canActivate: [publicGuard] // Prevent access if already logged in
   },
   {
     path: 'dashboard',
-    component: Dashboard
+    component: Dashboard,
+    canActivate: [authGuard] // Protect this route - requires authentication
   },
   {
     path: '**',
