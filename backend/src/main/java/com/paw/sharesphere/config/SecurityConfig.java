@@ -36,7 +36,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(Customizer.withDefaults())
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/auth/**").permitAll() // Lasă liber la Login/Register
+                        .requestMatchers("/auth/**", "/api/auth/**").permitAll() // Lasă liber la Login/Register
                         .requestMatchers(
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
