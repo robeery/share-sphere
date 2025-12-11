@@ -19,6 +19,9 @@ public class UserService {
     }
 
     public User registerUser(String email, String password, String firstName, String lastName) {
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new RuntimeException("User with this email already exists");
+        }
         User user = new User();
         user.setEmail(email);
         user.setPassword(passwordEncoder.encode(password));

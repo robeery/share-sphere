@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
-    <data-source source="LOCAL" name="sharesphere_db@localhost" uuid="bbb38d52-0ca3-40f2-9e25-5b5c513b2c89">
+    <data-source source="LOCAL" name="sharesphere_db@localhost" uuid="285e9f79-5b44-4bb7-802a-65518baf0e06">
       <driver-ref>postgresql</driver-ref>
       <synchronize>true</synchronize>
       <imported>true</imported>

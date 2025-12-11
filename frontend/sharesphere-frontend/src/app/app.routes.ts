@@ -1,36 +1,44 @@
 import { Routes } from '@angular/router';
 
-// 1. Calea este către fișierul '.ts' (fără extensie în import)
-// 2. Numele importat trebuie să fie cel al CLASEI din fișier (RegisterComponent, nu Register)
 import { LoginComponent } from './pages/auth/login/login';
 import { RegisterComponent } from './pages/auth/register/register';
-import { Dashboard } from './pages/dashboard/dashboard';
+import { DashboardComponent } from './pages/dashboard/dashboard';
+import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
+
 import { authGuard } from './guards/auth.guard';
 import { publicGuard } from './guards/public.guard';
 
 export const routes: Routes = [
   {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
-  },
-  {
     path: 'login',
     component: LoginComponent,
-    canActivate: [publicGuard] // Prevent access if already logged in
+    canActivate: [publicGuard]
   },
   {
     path: 'register',
     component: RegisterComponent,
-    canActivate: [publicGuard] // Prevent access if already logged in
+    canActivate: [publicGuard]
   },
+
   {
-    path: 'dashboard',
-    component: Dashboard,
-    canActivate: [authGuard] // Protect this route - requires authentication
+    path: '',
+    component: MainLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        redirectTo: 'dashboard',
+        pathMatch: 'full'
+      },
+      {
+        path: 'dashboard',
+        component: DashboardComponent
+      }
+    ]
   },
+
   {
     path: '**',
     redirectTo: 'login'
   }
-];
+  ];

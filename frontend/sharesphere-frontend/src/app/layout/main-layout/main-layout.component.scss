@@ -1,0 +1,262 @@
+$sidebar-width: 260px;
+$header-height: 64px;
+$primary-blue: #0052cc;
+$bg-active: #e6f0ff;
+$text-dark: #172b4d;
+$text-gray: #6b778c;
+$border-color: #dfe1e6;
+$bg-page: #f4f5f7;
+
+.layout-wrapper {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: $bg-page;
+}
+
+.sidebar {
+  width: $sidebar-width;
+  min-width: $sidebar-width;
+  background-color: white;
+  border-right: 1px solid $border-color;
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+
+  .user-profile {
+    padding: 32px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+
+    .avatar-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: $bg-active;
+      color: $primary-blue;
+      border: 2px solid $primary-blue;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .user-name {
+      font-weight: 600;
+      color: $text-dark;
+      font-size: 1rem;
+    }
+  }
+
+  .sidebar-scrollable {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 16px;
+  }
+}
+
+.nav-section {
+  margin-bottom: 24px;
+
+  .nav-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: none;
+    border: none;
+    color: $text-gray;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 8px 0;
+    cursor: pointer;
+
+    .arrow { font-size: 1.2rem; line-height: 0; }
+  }
+
+  .nav-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      color: $text-dark;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:hover { background-color: #f0f2f5; }
+
+      &.active {
+        background-color: $bg-active;
+        color: $primary-blue;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+.btn-create-sphere {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  background: white;
+  border: 1px dashed $text-gray;
+  border-radius: 4px;
+  color: $text-gray;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 0.9rem;
+
+  &:hover {
+    border-color: $primary-blue;
+    color: $primary-blue;
+    background-color: #fff;
+  }
+}
+
+.file-tree {
+  list-style: none;
+  padding-left: 8px;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    color: $text-dark;
+    font-size: 0.9rem;
+    cursor: pointer;
+    border-radius: 4px;
+    &:hover { background-color: #f0f2f5; }
+
+    .folder-icon { color: #ffab00; }
+  }
+}
+
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background-color: white;
+}
+
+.top-header {
+  height: $header-height;
+  border-bottom: 1px solid $border-color;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  background: white;
+
+  .header-left h1 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: $text-dark;
+    margin: 0;
+  }
+
+  .header-center {
+    flex: 1;
+    max-width: 600px;
+    margin: 0 32px;
+
+    .search-container {
+      position: relative;
+      width: 100%;
+
+      input {
+        width: 100%;
+        padding: 8px 12px 8px 36px;
+        background-color: #f4f5f7;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        font-size: 0.9rem;
+
+        &:focus {
+          background-color: white;
+          border-color: $primary-blue;
+          outline: none;
+        }
+      }
+
+      .search-icon {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: $text-gray;
+        font-size: 0.9rem;
+      }
+    }
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .icon-btn {
+      background: none;
+      border: none;
+      color: $text-gray;
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      &:hover { background-color: #f0f2f5; color: $text-dark; }
+    }
+
+    .btn-upload-primary {
+      background-color: #091e42;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      font-weight: 500;
+      cursor: pointer;
+      &:hover { background-color: black; }
+    }
+  }
+}
+
+.page-container {
+  flex: 1;
+  background-color: $bg-page;
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.btn-help {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: #091e42;
+  color: white;
+  border: none;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
