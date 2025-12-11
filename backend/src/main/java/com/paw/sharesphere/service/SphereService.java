@@ -1,0 +1,76 @@
+package com.paw.sharesphere.service;
+
+import com.paw.sharesphere.dto.SphereDto;
+import com.paw.sharesphere.dto.SphereResponseDto;
+import com.paw.sharesphere.model.Sphere;
+import com.paw.sharesphere.model.SphereMember;
+import com.paw.sharesphere.model.User;
+import com.paw.sharesphere.model.enums.SphereRole;
+import com.paw.sharesphere.repository.SphereMemberRepository;
+import com.paw.sharesphere.repository.SphereRepository;
+import com.paw.sharesphere.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class SphereService {
+
+    private final SphereRepository sphereRepository;
+    private final SphereMemberRepository sphereMemberRepository;
+    private final UserRepository userRepository;
+
+    @Transactional
+    public SphereResponseDto createSphere(SphereDto dto, String userEmail) {
+        User owner = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        Sphere sphere = new Sphere();
+        sphere.setName(dto.name());
+        sphere.setDescription(dto.description());
+        sphere.setCreatedAt(LocalDateTime.now());
+
+        sphere = sphereRepository.save(sphere);
+
+        SphereMember membership = SphereMember.builder()
+                .sphere(sphere)
+                .user(owner)
+                .role(SphereRole.OWNER)
+                .build();
+
+        sphereMemberRepository.save(membership);
+
+        return mapToResponse(sphere, SphereRole.OWNER);
+    }
+
+    private SphereResponseDto mapToResponse(Sphere sphere, SphereRole role) {
+        return new SphereResponseDto(
+                sphere.getId(),
+                sphere.getName(),
+                sphere.getDescription(),
+                role.name(),
+                sphere.getCreatedAt()
+        );
+    }
+
+    @Transactional(readOnly = true)
+    public List<SphereResponseDto> getUserSpheres(String userEmail) {
+        List<Sphere> spheres = sphereRepository.findAllByUserEmail(userEmail);
+
+        return spheres.stream()
+                .map(sphere -> {
+                    SphereRole role = sphere.getMembers().stream()
+                            .filter(m -> m.getUser().getEmail().equals(userEmail))
+                            .findFirst()
+                            .map(SphereMember::getRole)
+                            .orElse(SphereRole.VIEWER);
+
+                    return mapToResponse(sphere, role);
+                })
+                .toList();
+    }
+}

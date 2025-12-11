@@ -1,15 +1,29 @@
 package com.paw.sharesphere.model;
-import jakarta.persistence.*;
-import lombok.Data;
-import lombok.ToString;
 
-@Data
+import jakarta.persistence.*;
+import lombok.*;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "users")
-public class User {
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class User implements UserDetails {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    private String firstName;
+    private String lastName;
 
     @Column(unique = true, nullable = false)
     private String email;
@@ -17,6 +31,43 @@ public class User {
     @Column(nullable = false)
     private String password;
 
-    private String firstName;
-    private String lastName;
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    private Set<SphereMember> spheresJoined = new HashSet<>();
+
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return new HashSet<>();
+    }
+
+    @Override
+    public String getPassword() {
+        return password;
+    }
+
+    @Override
+    public String getUsername() {
+        return email;
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return true; // Contul nu expira
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true; // Contul nu se blocheaza
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true; // Credențialele nu expira
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true; // Contul este activ
+    }
 }

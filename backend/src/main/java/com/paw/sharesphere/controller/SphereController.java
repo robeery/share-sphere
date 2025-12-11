@@ -1,0 +1,33 @@
+package com.paw.sharesphere.controller;
+
+import com.paw.sharesphere.dto.SphereDto;
+import com.paw.sharesphere.dto.SphereResponseDto;
+import com.paw.sharesphere.service.SphereService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/spheres")
+@RequiredArgsConstructor
+public class SphereController {
+
+    private final SphereService sphereService;
+
+    @PostMapping
+    public ResponseEntity<SphereResponseDto> createSphere(
+            @Valid @RequestBody SphereDto dto,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(sphereService.createSphere(dto, authentication.getName()));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<SphereResponseDto>> getMySpheres(Authentication authentication) {
+        return ResponseEntity.ok(sphereService.getUserSpheres(authentication.getName()));
+    }
+}
