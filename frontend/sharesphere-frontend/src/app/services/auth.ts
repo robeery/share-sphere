@@ -11,8 +11,6 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private tokenStorage = inject(TokenStorageService);
-
-  // URL-ul backend-ului tău (Spring Boot rulează de obicei pe 8080)
   private apiUrl = 'http://localhost:8080/api/auth';
 
   // 1. REGISTER
@@ -21,7 +19,6 @@ export class AuthService {
   }
 
   // 2. LOGIN
-  // Folosim .pipe(tap(...)) ca să salvăm token-ul automat dacă login-ul reușește
   login(credentials: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
       tap((response: any) => {
@@ -38,7 +35,7 @@ export class AuthService {
             });
           }
 
-          console.log('✅ Login successful, token saved');
+          console.log('Login successful, token saved');
         }
       })
     );
@@ -48,35 +45,35 @@ export class AuthService {
   logout() {
     this.tokenStorage.clearAll();
     this.router.navigate(['/login']);
-    console.log('✅ Logged out, all auth data cleared');
+    console.log('Logged out, all auth data cleared');
   }
 
-  // 4. Helper: Verifică dacă userul e logat
+  // 4. HELPER: Check if user is logged in
   isLoggedIn(): boolean {
     return this.tokenStorage.hasValidToken();
   }
 
-  // 5. Helper: Obține token-ul (pentru interceptor)
+  // 5. HELPER: Get stored token
   getToken(): string | null {
     return this.tokenStorage.getToken();
   }
 
-  // 6. Helper: Get user information
+  // 6. HELPER: Get user information
   getUserInfo(): any {
     return this.tokenStorage.getUserInfo();
   }
 
-  // 7. Helper: Get token metadata
+  // 7. HELPER: Get token metadata
   getTokenMetadata(): any {
     return this.tokenStorage.getTokenMetadata();
   }
 
-  // 8. Helper: Check if token will expire soon
+  // 8. HELPER: Check if token will expire soon
   isTokenExpiringSoon(minutes: number = 5): boolean {
     return this.tokenStorage.willExpireSoon(minutes);
   }
 
-  // 9. Helper: Get time until token expires (in seconds)
+  // 9. HELPER: Get time until token expires (in seconds)
   getTimeUntilTokenExpiry(): number {
     return this.tokenStorage.getTimeUntilExpiry();
   }

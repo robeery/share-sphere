@@ -1,1 +1,49 @@
-<p>dashboard works!</p>
+<div class="dashboard-container">
+  
+  <header class="header-section">
+    <div>
+      <h1>My Spheres</h1>
+      <p>Manage your spheres</p>
+    </div>
+    <a routerLink="/create-sphere" class="button-create">
+      + Create New Sphere
+    </a>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading your spheres...</p>
+  </div>
+
+  <div *ngIf="!isLoading && spheres.length === 0" class="empty-state">
+    <h3>No Spheres Found</h3>
+    <p>You haven't joined any spheres yet. Create one to get started!</p>
+  </div>
+
+  <div class="sphere-grid" *ngIf="!isLoading && spheres.length > 0">
+    
+    <div class="card" *ngFor="let sphere of spheres">
+      
+      <div class="card-header">
+        <h3>{{ sphere.name }}</h3>
+        <span class="badge" 
+              [class.admin]="sphere.role === 'ADMIN'"
+              [class.editor]="sphere.role === 'EDITOR'"
+              [class.viewer]="sphere.role === 'VIEWER'">
+          {{ sphere.role }}
+        </span>
+      </div>
+      
+      <div class="card-body">
+        <p>{{ sphere.description }}</p>
+      </div>
+
+      <div class="card-footer">
+        <small>Created: {{ sphere.createdAt | date:'mediumDate' }}</small>
+        <button class="button-view">Open</button>
+      </div>
+    
+    </div>
+
+  </div>
+</div>

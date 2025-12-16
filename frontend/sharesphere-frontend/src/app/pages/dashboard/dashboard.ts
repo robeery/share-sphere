@@ -1,12 +1,33 @@
 import { Component } from '@angular/core';
+import { OnInit, inject } from '@angular/core';
+import { SphereService, Sphere } from '../../services/sphere.service';
+import { CommonModule } from '@angular/common';
+import { RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [],
-  templateUrl: './dashboard.html',
-  styleUrl: './dashboard.scss',
-  standalone: true
+  standalone: true,
+  imports: [CommonModule, RouterLink],
+  templateUrl: '/dashboard.html',
+  styleUrl: '/dashboard.scss'
 })
-export class DashboardComponent {
 
+export class DashboardComponent implements OnInit {
+  spheres: Sphere[] = [];
+  isLoading: boolean = true;
+  private sphereService = inject(SphereService);
+
+  ngOnInit() {
+    this.sphereService.getMySpheres().subscribe({
+      next: (data: Sphere[]) => {
+        this.spheres = data;
+        this.isLoading = false;
+        console.log('Spheres loaded:', this.spheres);
+      },
+      error: (err: any) => {
+        console.error('Error loading spheres:', err);
+        this.isLoading = false;
+      }
+    });
+  }
 }

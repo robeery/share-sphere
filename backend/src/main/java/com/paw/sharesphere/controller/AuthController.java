@@ -1,6 +1,9 @@
 package com.paw.sharesphere.controller;
 
+import com.paw.sharesphere.model.User;
+import com.paw.sharesphere.repository.UserRepository;
 import com.paw.sharesphere.security.JwtUtils;
+import com.paw.sharesphere.service.UserService;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +26,10 @@ public class AuthController {
     private JwtUtils jwtUtils;
 
     @Autowired
-    private com.paw.sharesphere.service.UserService userService;
+    private UserService userService;
+
+    @Autowired
+    private UserRepository userRepository;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
@@ -34,7 +40,15 @@ public class AuthController {
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
         String jwtToken = jwtUtils.generateToken(userDetails);
 
-        return ResponseEntity.ok(new JwtResponse(jwtToken));
+        User user = userRepository.findByEmail(loginRequest.getEmail())
+                .orElseThrow(() -> new RuntimeException("Error: User not found."));
+
+        return ResponseEntity.ok(new JwtResponse(
+                jwtToken,
+                user.getEmail(),
+                user.getFirstName(),
+                user.getLastName()
+        ));
     }
 
     @PostMapping("/register")
@@ -68,5 +82,15 @@ class RegisterRequest {
 @Data
 class JwtResponse {
     private String token;
-    public JwtResponse(String token) { this.token = token; }
+    private String type = "Bearer";
+    private String email;
+    private String firstName;
+    private String lastName;
+
+    public JwtResponse(String token, String email, String firstName, String lastName) {
+        this.token = token;
+        this.email = email;
+        this.firstName = firstName;
+        this.lastName = lastName;
+    }
 }

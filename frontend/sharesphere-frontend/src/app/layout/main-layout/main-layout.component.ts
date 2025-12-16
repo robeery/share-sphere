@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
+import { SphereService, Sphere } from '../../services/sphere.service';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-main-layout',
@@ -9,23 +11,20 @@ import { Router, RouterModule } from '@angular/router';
   templateUrl: './main-layout.component.html',
   styleUrls: ['./main-layout.component.scss']
 })
-export class MainLayoutComponent {
+export class MainLayoutComponent implements OnInit {
 
+  // User Data
   user = {
-    initials: 'RC',
-    name: 'Robert C.'
+    initials: '',
+    name: ''
   };
 
   isSpheresExpanded = true;
   isExplorerExpanded = true;
 
-  spheres = [
-    { name: 'Firma X', id: 1 },
-    { name: 'Familie', id: 2 },
-    { name: 'Proiect Scoala', id: 3 }
-  ];
-
-  selectedSphere: any = this.spheres[0];
+  // Sphere List
+  spheres: Sphere[] = [];
+  selectedSphere: Sphere | null = null;
 
   explorerItems = [
     { name: 'Documents' },
@@ -33,13 +32,49 @@ export class MainLayoutComponent {
     { name: 'Projects' }
   ];
 
-  constructor(private router: Router) {}
+ 
+  private router = inject(Router);
+  private sphereService = inject(SphereService);
+  private authService = inject(AuthService);
+
+  ngOnInit() {
+    this.loadUserData();
+    this.loadUserSpheres();
+  }
+
+  loadUserData() {
+
+    const userInfo = this.authService.getUserInfo();
+
+    if (userInfo && userInfo.firstName && userInfo.lastName) {
+
+      this.user.name = `${userInfo.firstName} ${userInfo.lastName}`;
+
+      const firstInitial = userInfo.firstName.charAt(0).toUpperCase();
+      const lastInitial = userInfo.lastName.charAt(0).toUpperCase();
+      this.user.initials = `${firstInitial}${lastInitial}`;
+    } else {
+      this.user.name = 'User';
+      this.user.initials = 'U';
+    }
+  }
+
+  loadUserSpheres() {
+    this.sphereService.getMySpheres().subscribe({
+      next: (data) => {
+        this.spheres = data;
+        console.log('Spheres loaded in sidebar:', this.spheres);
+      },
+      error: (err) => console.error('Error loading spheres in sidebar:', err)
+    });
+  }
 
   toggleSpheres() { this.isSpheresExpanded = !this.isSpheresExpanded; }
   toggleExplorer() { this.isExplorerExpanded = !this.isExplorerExpanded; }
 
-  selectSphere(sphere: any) {
+  selectSphere(sphere: Sphere) {
     this.selectedSphere = sphere;
+    // this.router.navigate(['/sphere', sphere.id]);
   }
 
   goHome() {
@@ -48,8 +83,6 @@ export class MainLayoutComponent {
   }
 
   logout() {
-    localStorage.removeItem('token');
-    this.router.navigate(['/login']);
+    this.authService.logout();
   }
 }
-

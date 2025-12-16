@@ -1,0 +1,193 @@
+$primary: #007bff; 
+$primary-dark: darken($primary, 10%);
+$danger: #c500fc;
+$success: #0008ff;
+$warning: #ffc107;
+$bg-color: #f4f6f8;
+$text-muted: #666;
+$border-radius: 8px;
+
+// Main Layout
+.dashboard-container {
+  min-height: 100vh;
+  background-color: $bg-color;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+// --- Header
+.header-section {
+  width: 100%;
+  max-width: 1200px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+
+  div {
+    h1 {
+      color: $primary;
+      margin: 0;
+      font-size: 1.8rem;
+    }
+    p {
+      color: $text-muted;
+      margin-top: 5px;
+      font-size: 0.95rem;
+    }
+  }
+
+  .button-create {
+    background: $primary;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: background 0.3s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+
+    &:hover {
+      background: $primary-dark;
+    }
+  }
+}
+
+// Cards Grid
+.sphere-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+  gap: 1.5rem;
+  width: 100%;
+  max-width: 1200px;
+}
+
+// Card Component
+.card {
+  background: white;
+  padding: 1.5rem;
+  border-radius: $border-radius;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+  border: 1px solid transparent;
+
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    border-color: rgba($primary, 0.2);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    margin-bottom: 1rem;
+
+    h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: #333;
+    }
+  }
+
+  .card-body {
+    flex-grow: 1;
+    p {
+      color: $text-muted;
+      font-size: 0.9rem;
+      line-height: 1.5;
+      margin: 0;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  }
+
+  .card-footer {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #eee;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    small {
+      color: #999;
+      font-size: 0.8rem;
+    }
+
+    .button-view {
+      background: transparent;
+      border: 1px solid $primary;
+      color: $primary;
+      padding: 6px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+
+      &:hover {
+        background: $primary;
+        color: white;
+      }
+    }
+  }
+}
+
+// Role Badges
+.badge {
+  font-size: 0.7rem;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.admin {
+    background-color: rgba($danger, 0.1);
+    color: $danger;
+  }
+  &.editor {
+    background-color: rgba($primary, 0.1);
+    color: $primary;
+  }
+  &.viewer {
+    background-color: rgba($success, 0.1);
+    color: $success;
+  }
+}
+
+// States
+.loading-state, .empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+  background: white;
+  border-radius: $border-radius;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  max-width: 600px;
+  width: 100%;
+
+  h3 { color: $text-muted; }
+  p { color: #999; }
+}
+
+// Spinner
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid $primary;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 1rem auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}

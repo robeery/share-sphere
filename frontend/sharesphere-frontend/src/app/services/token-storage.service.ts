@@ -37,12 +37,12 @@ export class TokenStorageService {
       localStorage.setItem(this.TOKEN_KEY, token);
       localStorage.setItem(this.TOKEN_EXPIRY_KEY, expiryTimestamp.toString());
 
-      console.log('✅ Token saved successfully', {
+      console.log('Token saved successfully', {
         expiresAt: new Date(expiryTimestamp).toLocaleString(),
         expiresIn: `${expiresIn} seconds`
       });
     } catch (error) {
-      console.error('❌ Error saving token:', error);
+      console.error('Error saving token:', error);
     }
   }
 
@@ -117,7 +117,7 @@ export class TokenStorageService {
 
       return new Date(expiryTimestamp);
     } catch (error) {
-      console.error('❌ Error getting token expiry time:', error);
+      console.error('Error getting token expiry time:', error);
       return null;
     }
   }
@@ -144,9 +144,9 @@ export class TokenStorageService {
       localStorage.removeItem(this.USER_INFO_KEY);
       localStorage.removeItem(this.REFRESH_TOKEN_KEY);
 
-      console.log('✅ Token cleared from storage');
+      console.log('Token cleared from storage');
     } catch (error) {
-      console.error('❌ Error clearing token:', error);
+      console.error('Error clearing token:', error);
     }
   }
 
@@ -157,7 +157,7 @@ export class TokenStorageService {
     try {
       localStorage.setItem(this.USER_INFO_KEY, JSON.stringify(userInfo));
     } catch (error) {
-      console.error('❌ Error saving user info:', error);
+      console.error('Error saving user info:', error);
     }
   }
 
@@ -169,7 +169,7 @@ export class TokenStorageService {
       const userInfoStr = localStorage.getItem(this.USER_INFO_KEY);
       return userInfoStr ? JSON.parse(userInfoStr) : null;
     } catch (error) {
-      console.error('❌ Error getting user info:', error);
+      console.error('Error getting user info:', error);
       return null;
     }
   }
@@ -181,7 +181,7 @@ export class TokenStorageService {
     try {
       localStorage.setItem(this.REFRESH_TOKEN_KEY, refreshToken);
     } catch (error) {
-      console.error('❌ Error saving refresh token:', error);
+      console.error('Error saving refresh token:', error);
     }
   }
 
@@ -194,7 +194,7 @@ export class TokenStorageService {
     try {
       return localStorage.getItem(this.REFRESH_TOKEN_KEY);
     } catch (error) {
-      console.error('❌ Error getting refresh token:', error);
+      console.error('Error getting refresh token:', error);
       return null;
     }
   }
@@ -211,7 +211,7 @@ export class TokenStorageService {
       const parts = tokenToUse.split('.');
 
       if (parts.length !== 3) {
-        console.error('❌ Invalid JWT format');
+        console.error('Invalid JWT format');
         return null;
       }
 
@@ -221,7 +221,7 @@ export class TokenStorageService {
 
       return JSON.parse(decoded);
     } catch (error) {
-      console.error('❌ Error decoding token:', error);
+      console.error('Error decoding token:', error);
       return null;
     }
   }
