@@ -7,15 +7,25 @@
 
     <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
       
-      <!-- Username -->
+      <!-- First Name -->
       <div class="form-group">
-        <label>Username</label>
-        <input type="text" formControlName="username" placeholder="johndoe"
-               [class.error]="f['username'].invalid && (f['username'].touched || isSubmitted)">
+        <label>First Name</label>
+        <input type="text" formControlName="firstName" placeholder="John"
+               [class.error]="f['firstName'].invalid && (f['firstName'].touched || isSubmitted)">
         
-        <div *ngIf="f['username'].invalid && (f['username'].touched || isSubmitted)" class="error-msg">
-          <small *ngIf="f['username'].errors?.['required']">Username is required.</small>
-          <small *ngIf="f['username'].errors?.['minlength']">At least 3 characters.</small>
+        <div *ngIf="f['firstName'].invalid && (f['firstName'].touched || isSubmitted)" class="error-msg">
+          <small *ngIf="f['firstName'].errors?.['required']">First name is required.</small>
+        </div>
+      </div>
+
+            <!-- Last Name -->
+      <div class="form-group">
+        <label>Last Name</label>
+        <input type="text" formControlName="lastName" placeholder="Agapium"
+               [class.error]="f['lastName'].invalid && (f['lastName'].touched || isSubmitted)">
+        
+        <div *ngIf="f['lastName'].invalid && (f['lastName'].touched || isSubmitted)" class="error-msg">
+          <small *ngIf="f['lastName'].errors?.['required']">Last name is required.</small>
         </div>
       </div>
 
