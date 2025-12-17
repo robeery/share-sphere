@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -32,7 +33,7 @@ public class SphereService {
         Sphere sphere = new Sphere();
         sphere.setName(dto.name());
         sphere.setDescription(dto.description());
-        sphere.setCreatedAt(LocalDateTime.now());
+        sphere.setCreatedAt(LocalDateTime.now(ZoneId.of("Europe/Bucharest")));
 
         sphere = sphereRepository.save(sphere);
 

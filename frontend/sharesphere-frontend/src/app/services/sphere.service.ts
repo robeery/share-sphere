@@ -1,46 +1,30 @@
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface Sphere {
   id: number;
   name: string;
   description: string;
-  createdAt: Date;
-  role?: 'ADMIN' | 'EDITOR' | 'VIEWER';
+  createdAt: string;
+  role: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class SphereService {
-
-  private spheres: Sphere[] = [
-    {
-      id: 1,
-      name: 'POS',
-      description: 'POS Project Group.',
-      createdAt: new Date(),
-      role: 'ADMIN'
-    },
-    {
-      id: 2,
-      name: 'IA',
-      description: 'IA Project Group.',
-      createdAt: new Date(),
-      role: 'EDITOR'
-    },
-    {
-      id: 3,
-      name: 'MPS',
-      description: 'MPS Project Group',
-      createdAt: new Date(),
-      role: 'VIEWER'
-    }
-  ];
-
-  constructor() { }
+  
+  private http = inject(HttpClient);
+  
+  private apiUrl = 'http://localhost:8080/api/spheres';
 
   getMySpheres(): Observable<Sphere[]> {
-    return of(this.spheres);
+    return this.http.get<Sphere[]>(this.apiUrl);
+  }
+
+  createSphere(name: string, description: string): Observable<any> {
+    const payload = { name, description };
+    return this.http.post<any>(this.apiUrl, payload);
   }
 }

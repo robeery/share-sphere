@@ -1,0 +1,93 @@
+$primary: #007bff;
+$bg-color: #f4f6f8;
+$text-muted: #666;
+$danger: #dc3545;
+
+.create-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 80vh;
+  padding: 1rem;
+}
+
+.card {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  padding: 2.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+    h2 { color: $primary; margin: 0; }
+    p { color: $text-muted; margin-top: 5px; }
+  }
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #333;
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    font-size: 1rem;
+    font-family: inherit;
+    box-sizing: border-box; 
+
+    &:focus {
+      outline: none;
+      border-color: $primary;
+      box-shadow: 0 0 0 3px rgba($primary, 0.1);
+    }
+
+    &.error { border-color: $danger; }
+  }
+
+  .error-msg {
+    color: $danger;
+    font-size: 0.85rem;
+    margin-top: 5px;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 2rem;
+  align-items: center;
+
+  .btn-cancel {
+    color: $text-muted;
+    text-decoration: none;
+    font-weight: 500;
+    &:hover { color: #333; }
+  }
+
+  .btn-primary {
+    background: $primary;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 1rem;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background 0.3s;
+
+    &:hover { background: darken($primary, 10%); }
+    &:disabled { background: #ccc; cursor: not-allowed; }
+  }
+}

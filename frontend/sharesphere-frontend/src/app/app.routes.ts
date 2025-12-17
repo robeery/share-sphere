@@ -4,22 +4,21 @@ import { LoginComponent } from './pages/auth/login/login';
 import { RegisterComponent } from './pages/auth/register/register';
 import { DashboardComponent } from './pages/dashboard/dashboard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
-
+import { CreateSphereComponent } from './pages/sphere/create.sphere';
 import { authGuard } from './guards/auth.guard';
-import { publicGuard } from './guards/public.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
     component: LoginComponent,
-    //canActivate: [publicGuard]
+    // canActivate: [publicGuard] 
   },
   {
     path: 'register',
     component: RegisterComponent,
-    //canActivate: [publicGuard]
+    // canActivate: [publicGuard]
   },
-
+  
   {
     path: '',
     component: MainLayoutComponent,
@@ -33,12 +32,19 @@ export const routes: Routes = [
       {
         path: 'dashboard',
         component: DashboardComponent
+      },
+      {
+        path: 'create-sphere',
+        component: CreateSphereComponent
+      },
+      {
+        path: 'sphere/:id', 
+        component: DashboardComponent 
       }
     ]
   },
-
   {
     path: '**',
     redirectTo: 'login'
   }
-  ];
+];

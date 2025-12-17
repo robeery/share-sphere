@@ -25,6 +25,11 @@ export class AuthService {
         if (response && response.token) {
           // Save token with 10 hours expiration (backend default)
           this.tokenStorage.saveToken(response.token, 36000);
+          this.tokenStorage.saveUserInfo({
+            email: response.email,
+            firstName: response.firstName,
+            lastName: response.lastName
+          })
 
           // Optionally save user info if returned
           if (response.email || response.user) {

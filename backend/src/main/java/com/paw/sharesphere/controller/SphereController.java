@@ -14,6 +14,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/spheres")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
 public class SphereController {
 
     private final SphereService sphereService;
