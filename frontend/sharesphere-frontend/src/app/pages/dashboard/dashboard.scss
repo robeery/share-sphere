@@ -122,6 +122,7 @@ $border-radius: 8px;
     }
 
     .button-view {
+      display: inline-block;
       background: transparent;
       border: 1px solid $primary;
       color: $primary;
@@ -129,6 +130,7 @@ $border-radius: 8px;
       border-radius: 4px;
       cursor: pointer;
       font-size: 0.85rem;
+      text-decoration: none;
       transition: all 0.2s;
 
       &:hover {

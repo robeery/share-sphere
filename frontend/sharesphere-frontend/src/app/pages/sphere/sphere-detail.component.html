@@ -1,0 +1,243 @@
+<div class="sphere-detail-page">
+  <!-- Loading State -->
+  @if (isLoading) {
+    <div class="loading-container">
+      <div class="spinner"></div>
+      <p>Loading sphere details...</p>
+    </div>
+  }
+
+  <!-- Sphere Content -->
+  @if (!isLoading && sphere) {
+    <!-- Header -->
+    <div class="sphere-header">
+      <div class="header-top">
+        <button class="back-btn" (click)="goBack()">
+          ← Back to Dashboard
+        </button>
+        <div class="header-actions">
+          <button class="action-btn" (click)="editSphere()" title="Edit Sphere">
+            ✏️ Edit
+          </button>
+          <button class="action-btn danger" (click)="deleteSphere()" title="Delete Sphere">
+            🗑️ Delete
+          </button>
+        </div>
+      </div>
+
+      <div class="header-content">
+        <div class="sphere-icon">{{ sphere.name.charAt(0) }}</div>
+        <div class="sphere-info">
+          <h1>{{ sphere.name }}</h1>
+          <p class="description">{{ sphere.description }}</p>
+          <div class="sphere-meta">
+            <span class="meta-item">
+              👤 {{ sphere.memberCount }} members
+            </span>
+            <span class="meta-item">
+              📁 {{ sphere.documentCount }} documents
+            </span>
+            <span class="meta-item">
+              📅 Created {{ formatDate(sphere.createdAt) }}
+            </span>
+            <span class="role-badge" [class]="getRoleBadgeClass(sphere.role)">
+              {{ sphere.role }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button
+        class="tab"
+        [class.active]="activeTab === 'overview'"
+        (click)="setActiveTab('overview')"
+      >
+        📊 Overview
+      </button>
+      <button
+        class="tab"
+        [class.active]="activeTab === 'members'"
+        (click)="setActiveTab('members')"
+      >
+        👥 Members ({{ sphere.memberCount }})
+      </button>
+      <button
+        class="tab"
+        [class.active]="activeTab === 'documents'"
+        (click)="setActiveTab('documents')"
+      >
+        📁 Documents ({{ sphere.documentCount }})
+      </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Overview Tab -->
+      @if (activeTab === 'overview') {
+        <div class="overview-grid">
+          <!-- Stats Cards -->
+          <div class="stats-section">
+            <h2>Statistics</h2>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-icon">👥</div>
+                <div class="stat-content">
+                  <div class="stat-value">{{ sphere.memberCount }}</div>
+                  <div class="stat-label">Total Members</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">📁</div>
+                <div class="stat-content">
+                  <div class="stat-value">{{ sphere.documentCount }}</div>
+                  <div class="stat-label">Documents</div>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon">👑</div>
+                <div class="stat-content">
+                  <div class="stat-value">{{ sphere.owner.firstName }}</div>
+                  <div class="stat-label">Owner</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Documents -->
+          <div class="recent-section">
+            <div class="section-header">
+              <h2>Recent Documents</h2>
+              <button class="view-all-btn" (click)="setActiveTab('documents')">
+                View All →
+              </button>
+            </div>
+            <div class="document-list">
+              @for (doc of sphere.recentDocuments.slice(0, 5); track doc.id) {
+                <div class="document-item">
+                  <div class="doc-icon">{{ getFileIcon(doc.type) }}</div>
+                  <div class="doc-info">
+                    <div class="doc-name">{{ doc.name }}</div>
+                    <div class="doc-meta">
+                      {{ doc.size }} • Uploaded by {{ doc.uploadedBy }}
+                    </div>
+                  </div>
+                  <div class="doc-date">{{ formatDate(doc.uploadedAt) }}</div>
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Recent Members -->
+          <div class="recent-section">
+            <div class="section-header">
+              <h2>Recent Members</h2>
+              <button class="view-all-btn" (click)="setActiveTab('members')">
+                View All →
+              </button>
+            </div>
+            <div class="member-list-compact">
+              @for (member of sphere.members.slice(0, 5); track member.id) {
+                <div class="member-item-compact">
+                  <div class="member-avatar">
+                    {{ getInitials(member.firstName, member.lastName) }}
+                  </div>
+                  <div class="member-info">
+                    <div class="member-name">{{ member.firstName }} {{ member.lastName }}</div>
+                    <div class="member-email">{{ member.email }}</div>
+                  </div>
+                  <span class="role-badge-small" [class]="getRoleBadgeClass(member.role)">
+                    {{ member.role }}
+                  </span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Members Tab -->
+      @if (activeTab === 'members') {
+        <div class="members-content">
+          <div class="section-header">
+            <h2>All Members</h2>
+            <button class="primary-btn" (click)="goToAddMembers()">
+              ➕ Add Members
+            </button>
+          </div>
+
+          <div class="member-grid">
+            @for (member of sphere.members; track member.id) {
+              <div class="member-card">
+                <div class="member-card-header">
+                  <div class="member-avatar-large">
+                    {{ getInitials(member.firstName, member.lastName) }}
+                  </div>
+                  <span class="role-badge" [class]="getRoleBadgeClass(member.role)">
+                    {{ member.role }}
+                  </span>
+                </div>
+                <div class="member-card-body">
+                  <div class="member-name-large">{{ member.firstName }} {{ member.lastName }}</div>
+                  <div class="member-email">{{ member.email }}</div>
+                  <div class="member-joined">Joined {{ formatDate(member.joinedAt) }}</div>
+                </div>
+                @if (sphere.role === 'ADMIN' && member.role !== 'ADMIN') {
+                  <div class="member-card-footer">
+                    <button class="remove-btn-small" (click)="removeMember(member.id)">
+                      Remove
+                    </button>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- Documents Tab -->
+      @if (activeTab === 'documents') {
+        <div class="documents-content">
+          <div class="section-header">
+            <h2>All Documents</h2>
+            <button class="primary-btn" (click)="uploadDocument()">
+              ⬆️ Upload Document
+            </button>
+          </div>
+
+          <div class="document-table">
+            <div class="table-header">
+              <div class="col-name">Name</div>
+              <div class="col-type">Type</div>
+              <div class="col-size">Size</div>
+              <div class="col-uploaded">Uploaded By</div>
+              <div class="col-date">Date</div>
+              <div class="col-actions">Actions</div>
+            </div>
+            @for (doc of sphere.recentDocuments; track doc.id) {
+              <div class="table-row">
+                <div class="col-name">
+                  <span class="file-icon">{{ getFileIcon(doc.type) }}</span>
+                  {{ doc.name }}
+                </div>
+                <div class="col-type">
+                  <span class="type-badge">{{ doc.type }}</span>
+                </div>
+                <div class="col-size">{{ doc.size }}</div>
+                <div class="col-uploaded">{{ doc.uploadedBy }}</div>
+                <div class="col-date">{{ formatDate(doc.uploadedAt) }}</div>
+                <div class="col-actions">
+                  <button class="icon-btn" (click)="downloadDocument(doc.id)" title="Download">
+                    ⬇️
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

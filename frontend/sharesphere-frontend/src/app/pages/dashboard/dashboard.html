@@ -21,28 +21,28 @@
   </div>
 
   <div class="sphere-grid" *ngIf="!isLoading && spheres.length > 0">
-    
+
     <div class="card" *ngFor="let sphere of spheres">
-      
+
       <div class="card-header">
         <h3>{{ sphere.name }}</h3>
-        <span class="badge" 
+        <span class="badge"
               [class.admin]="sphere.role === 'ADMIN'"
               [class.editor]="sphere.role === 'EDITOR'"
               [class.viewer]="sphere.role === 'VIEWER'">
           {{ sphere.role }}
         </span>
       </div>
-      
+
       <div class="card-body">
         <p>{{ sphere.description }}</p>
       </div>
 
       <div class="card-footer">
         <small>Created: {{ sphere.createdAt | date:'mediumDate' }}</small>
-        <button class="button-view">Open</button>
+        <a [routerLink]="['/sphere', sphere.id]" class="button-view">Open</a>
       </div>
-    
+
     </div>
 
   </div>
