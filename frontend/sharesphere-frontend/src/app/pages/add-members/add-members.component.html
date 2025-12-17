@@ -1,0 +1,95 @@
+<div class="add-members-page">
+  <div class="page-header">
+    <button class="back-btn" (click)="goBack()">
+      ← Back
+    </button>
+    <h1>Add Members to {{ sphereName }}</h1>
+    <p class="subtitle">Search and add users to your sphere</p>
+  </div>
+
+  <div class="content-container">
+    <!-- Search Section -->
+    <div class="search-section">
+      <h2>Search Users</h2>
+      <app-user-search
+        [sphereId]="sphereId"
+        (userSelected)="onUserSelected($event)"
+      ></app-user-search>
+    </div>
+
+    <!-- Selected Users Section -->
+    @if (selectedUsers.length > 0) {
+      <div class="selected-section">
+        <div class="section-header">
+          <h2>Selected Users ({{ selectedUsers.length }})</h2>
+          <button
+            class="add-all-btn"
+            (click)="addSelectedUsers()"
+            [disabled]="isAdding"
+          >
+            @if (isAdding) {
+              <span class="spinner"></span>
+              Adding...
+            } @else {
+              Add All to Sphere
+            }
+          </button>
+        </div>
+
+        <div class="user-list">
+          @for (user of selectedUsers; track user.id) {
+            <div class="user-card">
+              <div class="user-avatar">
+                {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+              </div>
+              <div class="user-details">
+                <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="user-email">{{ user.email }}</div>
+              </div>
+              <button
+                class="remove-btn"
+                (click)="removeSelectedUser(user.id)"
+                title="Remove from selection"
+              >
+                ×
+              </button>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Already Added Users -->
+    @if (addedUsers.length > 0) {
+      <div class="added-section">
+        <div class="section-header">
+          <h2>Recently Added ({{ addedUsers.length }})</h2>
+        </div>
+
+        <div class="user-list">
+          @for (user of addedUsers; track user.id) {
+            <div class="user-card added">
+              <div class="user-avatar">
+                {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+              </div>
+              <div class="user-details">
+                <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+                <div class="user-email">{{ user.email }}</div>
+              </div>
+              <span class="added-badge">✓ Added</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+    <!-- Empty State -->
+    @if (selectedUsers.length === 0 && addedUsers.length === 0) {
+      <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>No users selected yet</h3>
+        <p>Search for users above to add them to your sphere</p>
+      </div>
+    }
+  </div>
+</div>

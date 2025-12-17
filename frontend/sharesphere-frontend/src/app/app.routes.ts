@@ -5,20 +5,21 @@ import { RegisterComponent } from './pages/auth/register/register';
 import { DashboardComponent } from './pages/dashboard/dashboard';
 import { MainLayoutComponent } from './layout/main-layout/main-layout.component';
 import { CreateSphereComponent } from './pages/sphere/create.sphere';
+import { AddMembersComponent } from './pages/add-members/add-members.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
     path: 'login',
     component: LoginComponent,
-    // canActivate: [publicGuard] 
+    // canActivate: [publicGuard]
   },
   {
     path: 'register',
     component: RegisterComponent,
     // canActivate: [publicGuard]
   },
-  
+
   {
     path: '',
     component: MainLayoutComponent,
@@ -38,8 +39,12 @@ export const routes: Routes = [
         component: CreateSphereComponent
       },
       {
-        path: 'sphere/:id', 
-        component: DashboardComponent 
+        path: 'sphere/:id',
+        component: DashboardComponent
+      },
+      {
+        path: 'sphere/:id/add-members',
+        component: AddMembersComponent
       }
     ]
   },

@@ -1,0 +1,61 @@
+<div class="user-search">
+  <div class="search-container">
+    <div class="search-input-wrapper">
+      <input
+        type="text"
+        class="search-input"
+        placeholder="Search users by email or name..."
+        [(ngModel)]="searchQuery"
+        (input)="onSearchInput($event)"
+        (blur)="closeResults()"
+        (focus)="showResults = searchResults.length > 0"
+      />
+      <span class="search-icon">🔍</span>
+      @if (isSearching) {
+        <span class="loading-spinner"></span>
+      }
+      @if (searchQuery && !isSearching) {
+        <button class="clear-btn" (click)="clearSearch()" type="button">×</button>
+      }
+    </div>
+
+    <!-- Search Results Dropdown -->
+    @if (showResults && searchResults.length > 0) {
+      <div class="search-results">
+        <div class="results-header">
+          <span>{{ searchResults.length }} user(s) found</span>
+        </div>
+        @for (user of searchResults; track user.id) {
+          <div class="result-item" (mousedown)="selectUser(user)">
+            <div class="user-avatar">
+              {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
+            </div>
+            <div class="user-info">
+              <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
+              <div class="user-email">{{ user.email }}</div>
+            </div>
+            <button class="add-btn" type="button">Add</button>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- No Results Message -->
+    @if (showResults && searchResults.length === 0 && searchQuery.length >= 2 && !isSearching) {
+      <div class="search-results">
+        <div class="no-results">
+          <span class="no-results-icon">🔍</span>
+          <p>No users found for "{{ searchQuery }}"</p>
+          <small>Try searching by email or name</small>
+        </div>
+      </div>
+    }
+
+    <!-- Search Hint -->
+    @if (!showResults && searchQuery.length === 0) {
+      <div class="search-hint">
+        <small>💡 Start typing to search users by email or name</small>
+      </div>
+    }
+  </div>
+</div>
