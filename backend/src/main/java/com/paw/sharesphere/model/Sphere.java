@@ -1,8 +1,7 @@
 package com.paw.sharesphere.model;
 
 import jakarta.persistence.*;
-import lombok.Data;
-import lombok.ToString;
+import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.HashSet;
@@ -10,7 +9,10 @@ import java.util.Set;
 
 @Data
 @Entity
+@Builder
 @Table(name = "spheres")
+@NoArgsConstructor
+@AllArgsConstructor
 public class Sphere {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
