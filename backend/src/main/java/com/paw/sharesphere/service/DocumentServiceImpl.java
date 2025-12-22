@@ -20,6 +20,11 @@ import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
 import java.io.IOException;
+import java.io.File;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -33,6 +38,12 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Value("${aws.s3.bucket}")
     private String bucket; 
+
+    @Value("${aws.s3.enabled:true}")
+    private boolean s3Enabled;
+
+    @Value("${aws.s3.local-storage.path:uploads}")
+    private String localStoragePath; 
 
     @Override
     public String uploadDocument(MultipartFile file) {
@@ -65,21 +76,36 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RuntimeException("User is not a member of the sphere");
         }
 
-        // generate s3 key
-        String s3Key = "spheres/" + sphereId + "/" + UUID.randomUUID() + "_" + file.getOriginalFilename();
+        // generate s3 key / storage path
+        String generatedFileName = UUID.randomUUID() + "_" + file.getOriginalFilename();
+        String s3Key = "spheres/" + sphereId + "/" + generatedFileName;
 
-        try {
-            PutObjectRequest putReq = PutObjectRequest.builder()
-                    .bucket(bucket)
-                    .key(s3Key)
-                    .contentType(file.getContentType())
-                    .contentLength(file.getSize())
-                    .build();
+        if (s3Enabled) {
+            try {
+                PutObjectRequest putReq = PutObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(s3Key)
+                        .contentType(file.getContentType())
+                        .contentLength(file.getSize())
+                        .build();
 
-            s3Client.putObject(putReq, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
+                s3Client.putObject(putReq, RequestBody.fromInputStream(file.getInputStream(), file.getSize()));
 
-        } catch (S3Exception | IOException e) {
-            throw new RuntimeException("Failed to upload file to S3: " + e.getMessage(), e);
+            } catch (S3Exception | IOException e) {
+                throw new RuntimeException("Failed to upload file to S3: " + e.getMessage(), e);
+            }
+        } else {
+            // write to local filesystem
+            try {
+                Path dir = Paths.get(localStoragePath, "spheres", String.valueOf(sphereId));
+                Files.createDirectories(dir);
+                Path dest = dir.resolve(generatedFileName);
+                Files.copy(file.getInputStream(), dest);
+                // store relative path as key
+                s3Key = Paths.get("spheres", String.valueOf(sphereId), dest.getFileName().toString()).toString().replace("\\", "/");
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to save file locally: " + e.getMessage(), e);
+            }
         }
 
         Document doc = new Document();
@@ -122,17 +148,30 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RuntimeException("User is not a member of the sphere");
         }
 
-        // S3 download
-        try {
-            GetObjectRequest getReq = GetObjectRequest.builder()
-                    .bucket(bucket)
-                    .key(doc.getS3Key())
-                    .build();
+        if (s3Enabled) {
+            // S3 download
+            try {
+                GetObjectRequest getReq = GetObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(doc.getS3Key())
+                        .build();
 
-            ResponseInputStream<GetObjectResponse> resp = s3Client.getObject(getReq);
-            return resp.readAllBytes();
-        } catch (S3Exception | IOException e) {
-            throw new RuntimeException("Failed to download file from S3: " + e.getMessage(), e);
+                ResponseInputStream<GetObjectResponse> resp = s3Client.getObject(getReq);
+                return resp.readAllBytes();
+            } catch (S3Exception | IOException e) {
+                throw new RuntimeException("Failed to download file from S3: " + e.getMessage(), e);
+            }
+        } else {
+            // local filesystem read
+            try {
+                Path p = Paths.get(localStoragePath, doc.getS3Key().split("/"));
+                if (!Files.exists(p)) {
+                    throw new RuntimeException("Local file not found: " + p);
+                }
+                return Files.readAllBytes(p);
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to read local file: " + e.getMessage(), e);
+            }
         }
     }
 
@@ -149,14 +188,23 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RuntimeException("User is not a member of the sphere");
         }
 
-        try {
-            DeleteObjectRequest delReq = DeleteObjectRequest.builder()
-                    .bucket(bucket)
-                    .key(doc.getS3Key())
-                    .build();
-            s3Client.deleteObject(delReq);
-        } catch (S3Exception e) {
-            throw new RuntimeException("Failed to delete file from S3: " + e.getMessage(), e);
+        if (s3Enabled) {
+            try {
+                DeleteObjectRequest delReq = DeleteObjectRequest.builder()
+                        .bucket(bucket)
+                        .key(doc.getS3Key())
+                        .build();
+                s3Client.deleteObject(delReq);
+            } catch (S3Exception e) {
+                throw new RuntimeException("Failed to delete file from S3: " + e.getMessage(), e);
+            }
+        } else {
+            try {
+                Path p = Paths.get(localStoragePath, doc.getS3Key().split("/"));
+                Files.deleteIfExists(p);
+            } catch (IOException e) {
+                throw new RuntimeException("Failed to delete local file: " + e.getMessage(), e);
+            }
         }
         documentRepository.delete(doc);
     }
