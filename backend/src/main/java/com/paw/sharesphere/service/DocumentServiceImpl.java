@@ -18,7 +18,7 @@ import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.model.S3Exception;
-
+import org.springframework.lang.Nullable;
 import java.io.IOException;
 import java.io.File;
 import java.nio.file.Files;
@@ -34,6 +34,8 @@ import java.util.stream.Collectors;
 public class DocumentServiceImpl implements DocumentService {
     private final DocumentRepository documentRepository;
     private final SphereRepository sphereRepository;
+    
+    @Nullable
     private final S3Client s3Client;
 
     @Value("${aws.s3.bucket}")

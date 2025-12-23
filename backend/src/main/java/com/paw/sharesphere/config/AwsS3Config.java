@@ -1,6 +1,7 @@
 package com.paw.sharesphere.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.ClassPathResource;
@@ -22,6 +23,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Configuration
+@ConditionalOnProperty(name = "aws.s3.enabled", havingValue = "true")
 public class AwsS3Config {
 
     @Value("${aws.s3.region}")
@@ -41,14 +43,12 @@ public class AwsS3Config {
     }
 
     private String[] readCredentialsFromFile(String file) {
-        // Try file system first
         Path p = Paths.get(file);
         try {
             List<String> lines;
             if (Files.exists(p)) {
                 lines = Files.readAllLines(p);
             } else {
-                // try classpath
                 ClassPathResource res = new ClassPathResource(file);
                 if (res.exists()) {
                     try (InputStream is = res.getInputStream();
@@ -69,7 +69,6 @@ public class AwsS3Config {
                     String[] parts = line.split("=", 2);
                     map.put(parts[0].trim(), parts[1].trim());
                 } else {
-                    // add to numeric index map (first two lines expected)
                     map.putIfAbsent("line0", line);
                     if (map.get("line1") == null && !map.get("line0").equals(line)) {
                         map.put("line1", line);
