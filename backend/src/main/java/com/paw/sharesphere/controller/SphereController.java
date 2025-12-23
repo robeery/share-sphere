@@ -31,4 +31,9 @@ public class SphereController {
     public ResponseEntity<List<SphereResponseDto>> getMySpheres(Authentication authentication) {
         return ResponseEntity.ok(sphereService.getUserSpheres(authentication.getName()));
     }
+
+    @GetMapping("/{sphereId}")
+    public ResponseEntity<SphereResponseDto> getSphere(@PathVariable Long sphereId, Authentication authentication) {
+        return ResponseEntity.ok(sphereService.getSphere(sphereId, authentication.getName()));
+    }
 }

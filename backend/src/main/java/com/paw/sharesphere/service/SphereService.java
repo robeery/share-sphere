@@ -74,4 +74,24 @@ public class SphereService {
                 })
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public SphereResponseDto getSphere(Long sphereId, String userEmail) {
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        boolean member = sphere.getMembers().stream()
+                .anyMatch(m -> m.getUser().getEmail().equalsIgnoreCase(userEmail));
+        if (!member) {
+            throw new RuntimeException("User is not a member of the sphere");
+        }
+
+        SphereRole role = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(userEmail))
+                .findFirst()
+                .map(SphereMember::getRole)
+                .orElse(SphereRole.VIEWER);
+
+        return mapToResponse(sphere, role);
+    }
 }
