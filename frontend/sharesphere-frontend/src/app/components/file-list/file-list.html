@@ -1,0 +1,55 @@
+<div class="paw-container">
+  
+  <!-- HEADER -->
+  <div class="paw-row header">
+    <div class="cell-icon"></div>
+    <div class="cell-name">NAME</div>
+    <div class="cell-type">TYPE</div>
+    <div class="cell-size">SIZE</div>
+    <div class="cell-user">UPLOADED BY</div>
+    <div class="cell-date">DATE</div>
+    <div class="cell-actions">ACTIONS</div>
+  </div>
+
+  <!-- LISTA -->
+  <div class="body-list">
+    <div *ngFor="let item of items" class="paw-row item" (click)="onItemClicked(item)">
+      
+      <!-- 1. Icon -->
+      <div class="cell-icon">
+        <i [class]="'bi ' + getIconClass(item)"></i>
+      </div>
+
+      <!-- 2. Name -->
+      <div class="cell-name" [title]="item.name">
+        {{ item.name }}
+      </div>
+
+      <!-- 3. Type -->
+      <div class="cell-type">
+        <span class="badge" [class.folder]="item.type === 'FOLDER' || item.type === 'DIR'">
+          {{ (item.type === 'FOLDER' || item.type === 'DIR') ? 'DIR' : (item.type | uppercase) }}
+        </span>
+      </div>
+
+      <!-- 4. Size -->
+      <div class="cell-size">{{ item.size || '-' }}</div>
+
+      <!-- 5. User -->
+      <div class="cell-user">{{ item.uploadedBy || 'System' }}</div>
+
+      <!-- 6. Date -->
+      <div class="cell-date">{{ item.uploadedAt | date:'dd/MM/yyyy' }}</div>
+
+      <!-- 7. Actions -->
+      <div class="cell-actions">
+        <button class="action-btn" 
+                *ngIf="item.type !== 'FOLDER' && item.type !== 'DIR'"
+                (click)="$event.stopPropagation()">
+          <i class="bi bi-download"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

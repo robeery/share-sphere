@@ -1,0 +1,126 @@
+$bg-dark: #1e1e1e;
+$bg-card: #252525;
+$accent: #007bff;
+$text-main: #f0f0f0;
+$text-muted: #aaaaaa;
+$danger: #dc3545;
+$success: #28a745;
+
+.mfa-container {
+  max-width: 400px;
+  margin: 2rem auto;
+  color: $text-main;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+.status-card, .setup-card {
+  background: $bg-card;
+  padding: 2rem;
+  border-radius: 12px;
+  border: 1px solid #333;
+  text-align: center;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+h3 { margin-bottom: 0.5rem; }
+p { color: $text-muted; margin-bottom: 1.5rem; }
+
+// QR Code Styling
+.qr-wrapper {
+  background: white;
+  padding: 10px;
+  border-radius: 8px;
+  display: inline-block;
+  margin-bottom: 1rem;
+
+  img {
+    width: 150px;
+    height: 150px;
+    display: block;
+  }
+}
+
+.manual-key {
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+  code {
+    display: block;
+    background: #111;
+    padding: 5px;
+    color: $accent;
+    border-radius: 4px;
+    font-family: monospace;
+    margin-top: 5px;
+  }
+}
+
+.step {
+  text-align: left;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+// Form Styling
+.input-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+
+  input {
+    flex: 1;
+    background: #333;
+    border: 1px solid #444;
+    color: white;
+    padding: 10px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    
+    &:focus { outline: none; border-color: $accent; }
+    &.error { border-color: $danger; }
+  }
+
+  button {
+    background: $accent;
+    color: white;
+    border: none;
+    padding: 0 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    
+    &:disabled { opacity: 0.6; cursor: not-allowed; }
+  }
+}
+
+.primary-btn {
+  background: $accent;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 6px;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  
+  &:hover { transform: translateY(-2px); }
+}
+
+.cancel-link {
+  background: none;
+  border: none;
+  color: $text-muted;
+  text-decoration: underline;
+  cursor: pointer;
+  margin-top: 10px;
+  &:hover { color: white; }
+}
+
+.error-msg { color: $danger; font-size: 0.9rem; }

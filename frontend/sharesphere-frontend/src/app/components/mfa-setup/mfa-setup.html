@@ -1,0 +1,63 @@
+<div class="mfa-container">
+  
+  <!-- ACTIVATED -->
+  @if (isMfaEnabled) {
+    <div class="status-card active">
+      <div class="icon">🛡️</div>
+      <h3>Account Secured</h3>
+      <p>Two-Factor Authentication is currently enabled.</p>
+    </div>
+  }
+
+  <!-- SETUP (QR CODE) -->
+  @else if (showQrCode && qrData) {
+    <div class="setup-card">
+      <h3>Set up 2-Factor Authentication</h3>
+      <p class="step">1. Scan this QR code with Google Authenticator</p>
+      
+      <div class="qr-wrapper">
+        <img [src]="qrData.qrCodeImage" alt="QR Code" />
+      </div>
+
+      <div class="manual-key">
+        <p>Or enter key manually:</p>
+        <code>{{ qrData.secret }}</code>
+      </div>
+
+      <p class="step">2. Enter the 6-digit code</p>
+
+      <form [formGroup]="verifyForm" (ngSubmit)="verifyCode()">
+        <div class="input-row">
+          <input 
+            type="text" 
+            formControlName="code" 
+            placeholder="123456" 
+            maxlength="6"
+            [class.error]="errorMessage"
+          />
+          <button type="submit" [disabled]="verifyForm.invalid || isLoading">
+            {{ isLoading ? '...' : 'Verify' }}
+          </button>
+        </div>
+        @if (errorMessage) {
+          <p class="error-msg">{{ errorMessage }}</p>
+        }
+      </form>
+
+      <button class="cancel-link" (click)="cancelSetup()">Cancel</button>
+    </div>
+  }
+
+  <!-- INACTIVE (START BUTTON) -->
+  @else {
+    <div class="status-card inactive">
+      <div class="icon">🔓</div>
+      <h3>Enhance Security</h3>
+      <p>Protect your account with Two-Factor Authentication.</p>
+      
+      <button class="primary-btn" (click)="startSetup()" [disabled]="isLoading">
+        {{ isLoading ? 'Loading...' : 'Enable 2FA' }}
+      </button>
+    </div>
+  }
+</div>

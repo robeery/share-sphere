@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
+@CrossOrigin(origins = "http://localhost:4200", allowCredentials = "true")
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -136,7 +137,7 @@ class RegisterRequest {
 
 @Data
 class Verify2faRequest {
-    private String code; // Codul de 6 cifre de pe telefon
+    private String code;
 }
 
 @Data

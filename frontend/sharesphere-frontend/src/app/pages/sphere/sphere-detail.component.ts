@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SphereService, Sphere } from '../../services/sphere.service';
 import { of, Subscription } from 'rxjs';
 import { delay } from 'rxjs/operators';
+import { FileListComponent } from '../../components/file-list/file-list';
 
 interface SphereDetail extends Sphere {
   memberCount: number;
@@ -29,13 +30,14 @@ interface SphereDetail extends Sphere {
     size: string;
     uploadedBy: string;
     uploadedAt: string;
+    lastModifiedAt?: string
   }>;
 }
 
 @Component({
   selector: 'app-sphere-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, FileListComponent],
   templateUrl: './sphere-detail.component.html',
   styleUrl: './sphere-detail.component.scss'
 })
@@ -46,7 +48,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   activeTab: 'overview' | 'members' | 'documents' = 'overview';
   private routeSubscription?: Subscription;
 
-  // Mock data pentru simulare
   private mockSphereDetails: SphereDetail = {
     id: 1,
     name: 'Project Alpha',
@@ -151,27 +152,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  getFileIcon(type: string): string {
-    switch (type.toUpperCase()) {
-      case 'PDF':
-        return '📄';
-      case 'DOCX':
-      case 'DOC':
-        return '📝';
-      case 'XLSX':
-      case 'XLS':
-        return '📊';
-      case 'PNG':
-      case 'JPG':
-      case 'JPEG':
-        return '🖼️';
-      case 'ZIP':
-        return '📦';
-      default:
-        return '📎';
-    }
-  }
-
   getInitials(firstName: string, lastName: string): string {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`;
   }
@@ -225,6 +205,15 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.routeSubscription) {
       this.routeSubscription.unsubscribe();
+    }
+  }
+
+    onFileClick(file: any) {
+    console.log('Selected file:', file);
+    if (file.type === 'FILE') {
+      alert(`Downloading ${file.name}...`);
+    } else {
+      console.log('Entering folder:', file.name);
     }
   }
 }

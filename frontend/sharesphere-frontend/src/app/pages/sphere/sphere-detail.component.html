@@ -55,21 +55,21 @@
         [class.active]="activeTab === 'overview'"
         (click)="setActiveTab('overview')"
       >
-        📊 Overview
+        Overview
       </button>
       <button
         class="tab"
         [class.active]="activeTab === 'members'"
         (click)="setActiveTab('members')"
       >
-        👥 Members ({{ sphere.memberCount }})
+        Members ({{ sphere.memberCount }})
       </button>
       <button
         class="tab"
         [class.active]="activeTab === 'documents'"
         (click)="setActiveTab('documents')"
       >
-        📁 Documents ({{ sphere.documentCount }})
+        Documents ({{ sphere.documentCount }})
       </button>
     </div>
 
@@ -106,29 +106,19 @@
             </div>
           </div>
 
-          <!-- Recent Documents -->
-          <div class="recent-section">
-            <div class="section-header">
-              <h2>Recent Documents</h2>
-              <button class="view-all-btn" (click)="setActiveTab('documents')">
-                View All →
-              </button>
-            </div>
-            <div class="document-list">
-              @for (doc of sphere.recentDocuments.slice(0, 5); track doc.id) {
-                <div class="document-item">
-                  <div class="doc-icon">{{ getFileIcon(doc.type) }}</div>
-                  <div class="doc-info">
-                    <div class="doc-name">{{ doc.name }}</div>
-                    <div class="doc-meta">
-                      {{ doc.size }} • Uploaded by {{ doc.uploadedBy }}
-                    </div>
-                  </div>
-                  <div class="doc-date">{{ formatDate(doc.uploadedAt) }}</div>
-                </div>
-              }
-            </div>
+        <!-- Recent Documents -->
+        <div class="recent-section">
+          <div class="section-header">
+            <h2>Recent Documents</h2>
+            <button class="view-all-btn" (click)="setActiveTab('documents')">
+              View All →
+            </button>
           </div>
+            <app-file-list 
+                [items]="sphere.recentDocuments.slice(0, 5)" 
+                >
+            </app-file-list>
+        </div>
 
           <!-- Recent Members -->
           <div class="recent-section">
@@ -197,47 +187,22 @@
         </div>
       }
 
-      <!-- Documents Tab -->
       @if (activeTab === 'documents') {
-        <div class="documents-content">
-          <div class="section-header">
-            <h2>All Documents</h2>
-            <button class="primary-btn" (click)="uploadDocument()">
-              ⬆️ Upload Document
-            </button>
-          </div>
-
-          <div class="document-table">
-            <div class="table-header">
-              <div class="col-name">Name</div>
-              <div class="col-type">Type</div>
-              <div class="col-size">Size</div>
-              <div class="col-uploaded">Uploaded By</div>
-              <div class="col-date">Date</div>
-              <div class="col-actions">Actions</div>
-            </div>
-            @for (doc of sphere.recentDocuments; track doc.id) {
-              <div class="table-row">
-                <div class="col-name">
-                  <span class="file-icon">{{ getFileIcon(doc.type) }}</span>
-                  {{ doc.name }}
-                </div>
-                <div class="col-type">
-                  <span class="type-badge">{{ doc.type }}</span>
-                </div>
-                <div class="col-size">{{ doc.size }}</div>
-                <div class="col-uploaded">{{ doc.uploadedBy }}</div>
-                <div class="col-date">{{ formatDate(doc.uploadedAt) }}</div>
-                <div class="col-actions">
-                  <button class="icon-btn" (click)="downloadDocument(doc.id)" title="Download">
-                    ⬇️
-                  </button>
-                </div>
-              </div>
-            }
-          </div>
+      <div class="documents-content">
+        <div class="section-header">
+          <h2>All Documents</h2>
+          <button class="primary-btn" (click)="uploadDocument()">
+            ⬆️ Upload Document
+          </button>
         </div>
-      }
+
+        <app-file-list 
+          [items]="sphere.recentDocuments"
+          (itemClick)="onFileClick($event)">
+        </app-file-list>
+
+      </div>
+    }
     </div>
   }
 </div>

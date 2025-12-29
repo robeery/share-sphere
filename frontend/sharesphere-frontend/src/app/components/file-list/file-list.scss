@@ -1,0 +1,144 @@
+$bg-main: #1e1e1e;
+$bg-header: #252525;
+$bg-hover: #2a2a2a;
+$border-color: #333;
+$text-primary: #f0f0f0;
+$text-secondary: #aaaaaa;
+$accent: #007bff;
+
+$grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
+
+.paw-container {
+  background-color: $bg-main;
+  color: $text-primary;
+  border-radius: 12px;
+  border: 1px solid $border-color;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 0.95rem;
+  width: 100%;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+}
+
+.paw-row {
+  display: grid;
+  grid-template-columns: $grid-cols;
+  gap: 15px;
+  padding: 16px 24px;
+  align-items: center;
+  border-bottom: 1px solid $border-color;
+}
+
+.header {
+  background-color: $bg-header;
+  color: $text-secondary;
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  border-bottom: 2px solid #444;
+}
+
+.item {
+  transition: all 0.2s ease-in-out;
+  cursor: pointer;
+
+  &:hover {
+    background-color: $bg-hover;
+    transform: translateX(4px);
+    border-left: 3px solid $accent;
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.cell-icon {
+  font-size: 1.5rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0.9;
+}
+
+.cell-name {
+  font-weight: 600;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-type .badge {
+  background: #333;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ccc;
+  border: 1px solid #444;
+  
+  &.folder {
+    background: rgba(240, 173, 78, 0.2);
+    color: #f0ad4e;
+    border-color: #f0ad4e;
+  }
+}
+
+.cell-size {
+  font-family: 'Consolas', monospace;
+  color: $text-secondary;
+  font-size: 0.85rem;
+}
+
+.cell-user, .cell-date {
+  color: $text-secondary;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cell-actions {
+  display: flex;
+  justify-content: center;
+}
+
+.action-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: none;
+  color: $text-primary;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s;
+
+  &:hover {
+    background: $accent;
+    color: white;
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.4);
+  }
+}
+
+.cell-type, 
+.cell-size, 
+.cell-user, 
+.cell-name,
+.cell-date {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.folder-icon { color: #f0ad4e; }
+.pdf-icon { color: #ff5252; }
+.word-icon { color: #448aff; }
+.excel-icon { color: #69f0ae; }
+.image-icon { color: #e040fb; }
+.zip-icon { color: #ffab40; }
+.default-icon { color: #90a4ae; }
