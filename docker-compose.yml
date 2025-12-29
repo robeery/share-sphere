@@ -29,6 +29,8 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY}
       AWS_REGION: ${AWS_REGION}
       AWS_BUCKET_NAME: ${AWS_BUCKET_NAME}
+      MAIL_USERNAME: razvantestmacovei@gmail.com
+      MAIL_PASSWORD: izoz cuuo ippa fpsz
     depends_on:
       - postgres
     networks:

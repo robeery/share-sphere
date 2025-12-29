@@ -3,9 +3,11 @@ package com.paw.sharesphere.service;
 import com.paw.sharesphere.dto.SphereDto;
 import com.paw.sharesphere.dto.SphereResponseDto;
 import com.paw.sharesphere.model.Sphere;
+import com.paw.sharesphere.model.SphereInvitation;
 import com.paw.sharesphere.model.SphereMember;
 import com.paw.sharesphere.model.User;
 import com.paw.sharesphere.model.enums.SphereRole;
+import com.paw.sharesphere.repository.SphereInvitationRepository;
 import com.paw.sharesphere.repository.SphereMemberRepository;
 import com.paw.sharesphere.repository.SphereRepository;
 import com.paw.sharesphere.repository.UserRepository;
@@ -24,6 +26,8 @@ public class SphereService {
     private final SphereRepository sphereRepository;
     private final SphereMemberRepository sphereMemberRepository;
     private final UserRepository userRepository;
+    private final SphereInvitationRepository invitationRepository;
+    private final EmailService emailService;
 
     @Transactional
     public SphereResponseDto createSphere(SphereDto dto, String userEmail) {
@@ -122,23 +126,45 @@ public class SphereService {
             throw new RuntimeException("Only Owners and Admins can invite new members");
         }
 
-        User targetUser = userRepository.findByEmail(targetEmail)
-                .orElseThrow(() -> new RuntimeException("User with email " + targetEmail + " not found"));
+        var userOptional = userRepository.findByEmail(targetEmail);
 
-        boolean alreadyMember = sphere.getMembers().stream()
-                .anyMatch(m -> m.getUser().getId().equals(targetUser.getId()));
+        if (userOptional.isPresent()) {
+            User targetUser = userOptional.get();
 
-        if (alreadyMember) {
-            throw new RuntimeException("User is already a member of this sphere");
+            boolean alreadyMember = sphere.getMembers().stream()
+                    .anyMatch(m -> m.getUser().getId().equals(targetUser.getId()));
+
+            if (alreadyMember) {
+                throw new RuntimeException("User is already a member of this sphere");
+            }
+
+            SphereMember newMembership = SphereMember.builder()
+                    .sphere(sphere)
+                    .user(targetUser)
+                    .role(SphereRole.VIEWER)
+                    .build();
+
+            sphereMemberRepository.save(newMembership);
+
+        } else {
+
+            boolean invitationExists = invitationRepository.findAllByEmail(targetEmail).stream()
+                    .anyMatch(inv -> inv.getSphere().getId().equals(sphereId));
+
+            if (invitationExists) {
+                throw new RuntimeException("Invitation already sent to this email");
+            }
+
+            SphereInvitation invitation = SphereInvitation.builder()
+                    .email(targetEmail)
+                    .sphere(sphere)
+                    .invitedBy(inviterEmail)
+                    .build();
+
+            invitationRepository.save(invitation);
+
+            emailService.sendInvitationEmail(targetEmail, sphere.getName());
         }
-
-        SphereMember newMembership = SphereMember.builder()
-                .sphere(sphere)
-                .user(targetUser)
-                .role(SphereRole.VIEWER)
-                .build();
-
-        sphereMemberRepository.save(newMembership);
     }
 
 
