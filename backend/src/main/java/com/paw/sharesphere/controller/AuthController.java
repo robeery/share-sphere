@@ -3,9 +3,11 @@ package com.paw.sharesphere.controller;
 import com.paw.sharesphere.model.User;
 import com.paw.sharesphere.repository.UserRepository;
 import com.paw.sharesphere.security.JwtUtils;
+import com.paw.sharesphere.service.TwoFactorService; // <--- Importă serviciul creat anterior
 import com.paw.sharesphere.service.UserService;
 import lombok.Data;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -14,6 +16,8 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -31,6 +35,10 @@ public class AuthController {
     @Autowired
     private UserRepository userRepository;
 
+    // --- DEPENDENȚĂ NOUĂ ---
+    @Autowired
+    private TwoFactorService twoFactorService;
+
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         Authentication authentication = authenticationManager.authenticate(
@@ -38,6 +46,10 @@ public class AuthController {
         );
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
+
+        // TODO: Aici va trebui pe viitor să verificăm dacă user.isMfaEnabled()
+
+
         String jwtToken = jwtUtils.generateToken(userDetails);
 
         User user = userRepository.findByEmail(loginRequest.getEmail())
@@ -47,7 +59,8 @@ public class AuthController {
                 jwtToken,
                 user.getEmail(),
                 user.getFirstName(),
-                user.getLastName()
+                user.getLastName(),
+                user.isMfaEnabled()
         ));
     }
 
@@ -57,13 +70,55 @@ public class AuthController {
             return ResponseEntity.badRequest().body("Email already in use");
         }
         userService.registerUser(
-            registerRequest.getEmail(),
-            registerRequest.getPassword(),
-            registerRequest.getFirstName(),
-            registerRequest.getLastName()
+                registerRequest.getEmail(),
+                registerRequest.getPassword(),
+                registerRequest.getFirstName(),
+                registerRequest.getLastName()
         );
-        return ResponseEntity.ok(Collections.singletonMap("message", "Registration successful"));    }
+        return ResponseEntity.ok(Collections.singletonMap("message", "Registration successful"));
+    }
+
+    @PostMapping("/2fa/setup")
+    public ResponseEntity<?> setup2fa(Authentication authentication) {
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        String secret = twoFactorService.generateNewSecret();
+
+        user.setMfaSecret(secret);
+        user.setMfaEnabled(false);
+        userRepository.save(user);
+
+        String qrCodeImageUri = twoFactorService.generateQrCodeImageUri(secret);
+
+        Map<String, String> response = new HashMap<>();
+        response.put("secret", secret);
+        response.put("qrCodeImage", qrCodeImageUri);
+
+        return ResponseEntity.ok(response);
+    }
+
+    // --- 2FA: STEP 2 - VERIFY (Activează 2FA) ---
+    @PostMapping("/2fa/verify")
+    public ResponseEntity<?> verify2fa(@RequestBody Verify2faRequest verifyRequest, Authentication authentication) {
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        boolean isCodeValid = twoFactorService.isOtpValid(user.getMfaSecret(), verifyRequest.getCode());
+
+        if (isCodeValid) {
+            user.setMfaEnabled(true);
+            userRepository.save(user);
+            return ResponseEntity.ok(Collections.singletonMap("message", "2FA Activated Successfully"));
+        } else {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(Collections.singletonMap("error", "Invalid 2FA Code"));
+        }
+    }
 }
+
 
 @Data
 class LoginRequest {
@@ -80,17 +135,24 @@ class RegisterRequest {
 }
 
 @Data
+class Verify2faRequest {
+    private String code; // Codul de 6 cifre de pe telefon
+}
+
+@Data
 class JwtResponse {
     private String token;
     private String type = "Bearer";
     private String email;
     private String firstName;
     private String lastName;
+    private boolean mfaEnabled;
 
-    public JwtResponse(String token, String email, String firstName, String lastName) {
+    public JwtResponse(String token, String email, String firstName, String lastName, boolean mfaEnabled) {
         this.token = token;
         this.email = email;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.mfaEnabled = mfaEnabled;
     }
 }
