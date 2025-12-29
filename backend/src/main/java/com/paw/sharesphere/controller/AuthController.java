@@ -48,13 +48,28 @@ public class AuthController {
 
         UserDetails userDetails = (UserDetails) authentication.getPrincipal();
 
-        // TODO: Aici va trebui pe viitor să verificăm dacă user.isMfaEnabled()
+        User user = userRepository.findByEmail(loginRequest.getEmail())
+                .orElseThrow(() -> new RuntimeException("Error: User not found."));
+
+
+        if (user.isMfaEnabled()) {
+            if (loginRequest.getCode() == null || loginRequest.getCode().isEmpty()) {
+
+                return ResponseEntity.status(HttpStatus.ACCEPTED)
+                        .body(Collections.singletonMap("message", "2FA Required"));
+            }
+
+            boolean isCodeValid = twoFactorService.isOtpValid(user.getMfaSecret(), loginRequest.getCode());
+
+            if (!isCodeValid) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                        .body(Collections.singletonMap("error", "Invalid 2FA Code"));
+            }
+
+        }
 
 
         String jwtToken = jwtUtils.generateToken(userDetails);
-
-        User user = userRepository.findByEmail(loginRequest.getEmail())
-                .orElseThrow(() -> new RuntimeException("Error: User not found."));
 
         return ResponseEntity.ok(new JwtResponse(
                 jwtToken,
@@ -125,6 +140,7 @@ public class AuthController {
 class LoginRequest {
     private String email;
     private String password;
+    private String code;
 }
 
 @Data
