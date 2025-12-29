@@ -1,5 +1,6 @@
 package com.paw.sharesphere.controller;
 
+import com.paw.sharesphere.dto.InviteRequestDto;
 import com.paw.sharesphere.dto.SphereDto;
 import com.paw.sharesphere.dto.SphereResponseDto;
 import com.paw.sharesphere.service.SphereService;
@@ -35,5 +36,24 @@ public class SphereController {
     @GetMapping("/{sphereId}")
     public ResponseEntity<SphereResponseDto> getSphere(@PathVariable Long sphereId, Authentication authentication) {
         return ResponseEntity.ok(sphereService.getSphere(sphereId, authentication.getName()));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<SphereResponseDto> getSphereById(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(sphereService.getSphereById(id, authentication.getName()));
+    }
+
+    // --- TICKET #24 ---
+    @PostMapping("/{id}/invite")
+    public ResponseEntity<Void> inviteUser(
+            @PathVariable Long id,
+            @Valid @RequestBody InviteRequestDto inviteDto,
+            Authentication authentication
+    ) {
+        sphereService.inviteUser(id, authentication.getName(), inviteDto.email());
+        return ResponseEntity.ok().build();
     }
 }

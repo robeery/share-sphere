@@ -94,4 +94,52 @@ public class SphereService {
 
         return mapToResponse(sphere, role);
     }
+
+    public SphereResponseDto getSphereById(Long sphereId, String userEmail) {
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        SphereMember member = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(userEmail))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Access Denied: You are not a member of this sphere"));
+
+        return mapToResponse(sphere, member.getRole());
+    }
+
+    // --- TICKET #24: Invite User ---
+    @Transactional
+    public void inviteUser(Long sphereId, String inviterEmail, String targetEmail) {
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        SphereMember inviter = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(inviterEmail))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("You are not a member of this sphere"));
+
+        if (inviter.getRole() != SphereRole.OWNER && inviter.getRole() != SphereRole.ADMIN) {
+            throw new RuntimeException("Only Owners and Admins can invite new members");
+        }
+
+        User targetUser = userRepository.findByEmail(targetEmail)
+                .orElseThrow(() -> new RuntimeException("User with email " + targetEmail + " not found"));
+
+        boolean alreadyMember = sphere.getMembers().stream()
+                .anyMatch(m -> m.getUser().getId().equals(targetUser.getId()));
+
+        if (alreadyMember) {
+            throw new RuntimeException("User is already a member of this sphere");
+        }
+
+        SphereMember newMembership = SphereMember.builder()
+                .sphere(sphere)
+                .user(targetUser)
+                .role(SphereRole.VIEWER)
+                .build();
+
+        sphereMemberRepository.save(newMembership);
+    }
+
+
 }
