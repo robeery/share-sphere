@@ -15,6 +15,9 @@ export class LoginComponent {
   loginForm: FormGroup;
   isSubmitted = false;
   returnUrl: string = '/dashboard';
+  
+  // New state: Require 2FA?
+  requiresTwoFactor = false;
 
   constructor(
     private fb: FormBuilder,
@@ -22,12 +25,13 @@ export class LoginComponent {
     private route: ActivatedRoute,
     private authService: AuthService
   ) {
+    // Also add 'code' field (initially optional)
     this.loginForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required]]
+      password: ['', [Validators.required]],
+      code: [''] 
     });
 
-    // Get return URL from route parameters or default to '/dashboard'
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/dashboard';
   }
 
@@ -35,21 +39,49 @@ export class LoginComponent {
 
   onSubmit() {
     this.isSubmitted = true;
-    if (this.loginForm.invalid) {
-      return;
+
+    // Partial validation:
+    // If not in 2FA mode, validate only email and password.
+    // If in 2FA mode, validate the code as well.
+    if (this.requiresTwoFactor && this.loginForm.get('code')?.invalid) {
+       return;
+    }
+    if (!this.requiresTwoFactor && (this.f['email'].invalid || this.f['password'].invalid)) {
+       return;
     }
 
+    // Send the data (Email + Pass + optional Code)
     this.authService.login(this.loginForm.value).subscribe({
-      next: (response) => {
-        console.log('Login successful:', response);
-        // Redirect to the original URL or dashboard
-        this.router.navigateByUrl(this.returnUrl);
+      next: (response: any) => {
+        
+        // CASE 1: Backend requests 2FA (Status 202 or specific message)
+        if (response.message === '2FA Required') {
+          this.requiresTwoFactor = true;
+          this.isSubmitted = false; // Reset the submitted state for the new step
+          
+          // Make the code field required now
+          this.loginForm.get('code')?.setValidators([Validators.required, Validators.pattern('^[0-9]{6}$')]);
+          this.loginForm.get('code')?.updateValueAndValidity();
+          return;
+        }
+
+        // CASE 2: Successful login (we have a token)
+        if (response.token) {
+          console.log('Login successful');
+          this.router.navigateByUrl(this.returnUrl);
+        }
       },
       error: (error) => {
         console.error('Login failed:', error);
-        alert('Login failed. Please check your credentials and try again.');
+        
+        // If the entered code is wrong
+        if (this.requiresTwoFactor && error.status === 401) {
+           alert('Invalid 2FA Code. Please try again.');
+           this.loginForm.get('code')?.reset();
+        } else {
+           alert('Login failed. Check credentials.');
+        }
       }
     });
   }
 }
-

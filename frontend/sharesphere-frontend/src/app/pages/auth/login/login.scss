@@ -93,3 +93,35 @@ $danger: #dc3545;
     &:hover { text-decoration: underline; }
   }
 }
+
+.code-input {
+  text-align: center;
+  letter-spacing: 5px;
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: #888;
+  margin-top: 5px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.mt-2 {
+  margin-top: 1rem;
+}
+
+.back-link {
+  color: #666;
+  text-decoration: none;
+  font-size: 0.9rem;
+  
+  &:hover {
+    text-decoration: underline;
+    color: #333;
+  }
+}

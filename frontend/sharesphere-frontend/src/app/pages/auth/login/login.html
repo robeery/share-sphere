@@ -2,41 +2,65 @@
   <div class="card">
     <div class="header">
       <h2>SHARESPHERE</h2>
-      <p>Welcome back!</p>
+      <img src="../../../../../public/logo.png" alt="ShareSphere Logo" width="100">
+      <p>{{ requiresTwoFactor ? 'Enter 2FA Code' : 'Welcome back!' }}</p>
     </div>
 
     <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
       
-      <!-- Credentials -->
-
-      <!-- Email -->
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" formControlName="email" placeholder="john@example.com"
-               [class.error]="f['email'].invalid && (f['email'].touched || isSubmitted)">
-        
-        <div *ngIf="f['email'].invalid && (f['email'].touched || isSubmitted)" class="error-msg">
-          <small *ngIf="f['email'].errors?.['required']">Email is required.</small>
-          <small *ngIf="f['email'].errors?.['email']">Invalid email format.</small>
+      @if (!requiresTwoFactor) {
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" formControlName="email" placeholder="john@example.com"
+                 [class.error]="f['email'].invalid && (f['email'].touched || isSubmitted)">
+          
+          <div *ngIf="f['email'].invalid && (f['email'].touched || isSubmitted)" class="error-msg">
+            <small *ngIf="f['email'].errors?.['required']">Email is required.</small>
+            <small *ngIf="f['email'].errors?.['email']">Invalid email format.</small>
+          </div>
         </div>
-      </div>
 
-      <!-- Password -->
-      <div class="form-group">
-        <label>Password</label>
-        <input type="password" formControlName="password" placeholder="********"
-               [class.error]="f['password'].invalid && (f['password'].touched || isSubmitted)">
-        
-        <div *ngIf="f['password'].invalid && (f['password'].touched || isSubmitted)" class="error-msg">
-          <small *ngIf="f['password'].errors?.['required']">Password is required.</small>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" formControlName="password" placeholder="********"
+                 [class.error]="f['password'].invalid && (f['password'].touched || isSubmitted)">
+          
+          <div *ngIf="f['password'].invalid && (f['password'].touched || isSubmitted)" class="error-msg">
+            <small *ngIf="f['password'].errors?.['required']">Password is required.</small>
+          </div>
         </div>
-      </div>
+      }
 
-      <button type="submit" class="btn-primary">Log In</button>
+      @if (requiresTwoFactor) {
+        <div class="form-group">
+          <input type="text" formControlName="code" placeholder="xxxxxx" maxlength="6"
+                 class="code-input"
+                 [class.error]="f['code'].invalid && (f['code'].touched || isSubmitted)">
+          
+          <div *ngIf="f['code'].invalid && (f['code'].touched || isSubmitted)" class="error-msg">
+            <small *ngIf="f['code'].errors?.['required']">Code is required.</small>
+            <small *ngIf="f['code'].errors?.['pattern']">Must be 6 digits.</small>
+          </div>
+          
+          <p class="hint">Open your Two Factor Authentication app and enter the code above.</p>
+        </div>
+      }
 
-      <div class="footer-link">
-        Don't have an account? <a routerLink="/register">Sign up</a>
-      </div>
+      <button type="submit" class="btn-primary">
+        {{ requiresTwoFactor ? 'Verify' : 'Log In' }}
+      </button>
+
+      @if (requiresTwoFactor) {
+        <div class="text-center mt-2">
+           <a href="javascript:void(0)" (click)="requiresTwoFactor = false" class="back-link">Back to Login</a>
+        </div>
+      }
+
+      @if (!requiresTwoFactor) {
+        <div class="footer-link">
+          Don't have an account? <a routerLink="/register">Sign up</a>
+        </div>
+      }
     </form>
   </div>
 </div>
