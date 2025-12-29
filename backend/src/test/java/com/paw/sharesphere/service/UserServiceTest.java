@@ -28,7 +28,6 @@ class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
-    // --- DEPENDENȚE NOI (Trebuie mock-uite ca să nu dea NullPointer) ---
     @Mock
     private SphereInvitationRepository invitationRepository;
 
@@ -38,7 +37,6 @@ class UserServiceTest {
     @InjectMocks
     private UserService userService;
 
-    // --- TEST 1: emailExists ---
 
     @Test
     @DisplayName("emailExists: Should return TRUE if user exists in DB")
@@ -86,9 +84,7 @@ class UserServiceTest {
         // Mock repository save (return the object passed to it)
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // CRITIC: Simulăm că NU există invitații pentru acest user, ca să nu intre în bucla de invitații
-        // Fără linia asta (sau doar cu @Mock), metoda returnează o listă goală implicit, ceea ce e ok,
-        // dar trebuie să avem variabila 'invitationRepository' definită sus cu @Mock.
+
         when(invitationRepository.findAllByEmail(email)).thenReturn(Collections.emptyList());
 
         // 2. Act
