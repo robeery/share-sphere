@@ -1,10 +1,10 @@
-$bg-main: #1e1e1e;
-$bg-header: #252525;
-$bg-hover: #2a2a2a;
-$border-color: #333;
-$text-primary: #f0f0f0;
-$text-secondary: #aaaaaa;
-$accent: #007bff;
+$bg-main: #ffffff;
+$bg-header: #f5f5f5;
+$bg-hover: #f0f0f0;
+$border-color: #e0e0e0;
+$text-primary: #333333;
+$text-secondary: #666666;
+$accent: #4CAF50;
 
 $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 
@@ -16,7 +16,7 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   font-size: 0.95rem;
   width: 100%;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 }
 
 .paw-row {
@@ -35,7 +35,7 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   font-size: 0.8rem;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  border-bottom: 2px solid #444;
+  border-bottom: 2px solid #d0d0d0;
 }
 
 .item {
@@ -63,20 +63,20 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 
 .cell-name {
   font-weight: 600;
-  color: #fff;
+  color: #333;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .cell-type .badge {
-  background: #333;
+  background: #f5f5f5;
   padding: 5px 8px;
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #ccc;
-  border: 1px solid #444;
+  color: #666;
+  border: 1px solid #e0e0e0;
   
   &.folder {
     background: rgba(240, 173, 78, 0.2);
@@ -104,8 +104,8 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 }
 
 .action-btn {
-  background: rgba(255, 255, 255, 0.05);
-  border: none;
+  background: #f5f5f5;
+  border: 1px solid #e0e0e0;
   color: $text-primary;
   width: 36px;
   height: 36px;
@@ -120,7 +120,7 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
     background: $accent;
     color: white;
     transform: scale(1.1);
-    box-shadow: 0 0 10px rgba(0, 123, 255, 0.4);
+    box-shadow: 0 0 10px rgba(76, 175, 80, 0.4);
   }
 }
 
