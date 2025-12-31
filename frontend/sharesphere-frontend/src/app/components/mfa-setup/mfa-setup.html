@@ -1,5 +1,5 @@
 <div class="mfa-container">
-  
+
   <!-- ACTIVATED -->
   @if (isMfaEnabled) {
     <div class="status-card active">
@@ -9,12 +9,35 @@
     </div>
   }
 
-  <!-- SETUP (QR CODE) -->
-  @else if (showQrCode && qrData) {
-    <div class="setup-card">
+  <!-- INACTIVE (START BUTTON) -->
+  @else {
+    <div class="status-card inactive">
+      <div class="icon">🔓</div>
+      <h3>Enhance Security</h3>
+      <p>Protect your account with Two-Factor Authentication.</p>
+
+      <button class="primary-btn" (click)="startSetup()" [disabled]="isLoading">
+        {{ isLoading ? 'Loading...' : 'Enable 2FA' }}
+      </button>
+    </div>
+  }
+</div>
+
+<!-- DIALOG POPUP FOR SETUP -->
+<app-dialog [isOpen]="isDialogOpen" (close)="closeDialog()">
+  <div class="setup-card">
+    @if (isLoading && !qrData) {
+      <!-- Loading State -->
+      <h3>Setting up 2-Factor Authentication</h3>
+      <p>Please wait...</p>
+      <div style="text-align: center; padding: 2rem;">
+        <div class="spinner"></div>
+      </div>
+    } @else if (showQrCode && qrData) {
+      <!-- QR Code Display -->
       <h3>Set up 2-Factor Authentication</h3>
       <p class="step">1. Scan this QR code with your 2FA App</p>
-      
+
       <div class="qr-wrapper">
         <img [src]="qrData.qrCodeImage" alt="QR Code" />
       </div>
@@ -28,10 +51,10 @@
 
       <form [formGroup]="verifyForm" (ngSubmit)="verifyCode()">
         <div class="input-row">
-          <input 
-            type="text" 
-            formControlName="code" 
-            placeholder="123456" 
+          <input
+            type="text"
+            formControlName="code"
+            placeholder="123456"
             maxlength="6"
             [class.error]="errorMessage"
           />
@@ -45,19 +68,11 @@
       </form>
 
       <button class="cancel-link" (click)="cancelSetup()">Cancel</button>
-    </div>
-  }
-
-  <!-- INACTIVE (START BUTTON) -->
-  @else {
-    <div class="status-card inactive">
-      <div class="icon">🔓</div>
-      <h3>Enhance Security</h3>
-      <p>Protect your account with Two-Factor Authentication.</p>
-      
-      <button class="primary-btn" (click)="startSetup()" [disabled]="isLoading">
-        {{ isLoading ? 'Loading...' : 'Enable 2FA' }}
-      </button>
-    </div>
-  }
-</div>
+    } @else if (errorMessage) {
+      <!-- Error State -->
+      <h3>Error</h3>
+      <p class="error-msg">{{ errorMessage }}</p>
+      <button class="primary-btn" (click)="closeDialog()">Close</button>
+    }
+  </div>
+</app-dialog>

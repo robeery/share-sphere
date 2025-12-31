@@ -71,17 +71,19 @@ p { color: $text-muted; margin-bottom: 1.5rem; }
   display: flex;
   gap: 10px;
   margin-bottom: 10px;
+  align-items: stretch;
 
   input {
     flex: 1;
     background: #ffffff;
     border: 1px solid #e0e0e0;
     color: #333;
-    padding: 10px;
+    padding: 10px 12px;
     border-radius: 6px;
     text-align: center;
     font-size: 1.1rem;
     letter-spacing: 2px;
+    min-width: 0;
 
     &:focus { outline: none; border-color: $accent; }
     &.error { border-color: $danger; }
@@ -91,12 +93,15 @@ p { color: $text-muted; margin-bottom: 1.5rem; }
     background: $accent;
     color: white;
     border: none;
-    padding: 0 20px;
+    padding: 10px 20px;
     border-radius: 6px;
     cursor: pointer;
     font-weight: 600;
-    
+    white-space: nowrap;
+    flex-shrink: 0;
+
     &:disabled { opacity: 0.6; cursor: not-allowed; }
+    &:hover:not(:disabled) { background: darken($accent, 5%); }
   }
 }
 
@@ -124,3 +129,19 @@ p { color: $text-muted; margin-bottom: 1.5rem; }
 }
 
 .error-msg { color: $danger; font-size: 0.9rem; }
+
+// Loading Spinner
+.spinner {
+  border: 3px solid #f3f3f3;
+  border-top: 3px solid $accent;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
