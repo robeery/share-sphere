@@ -10,13 +10,41 @@ export interface Sphere {
   role: string;
 }
 
+export interface SphereDetail extends Sphere {
+  memberCount: number;
+  documentCount: number;
+  owner: {
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+  };
+  members: Array<{
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
+    role: string;
+    joinedAt: string;
+  }>;
+  recentDocuments: Array<{
+    id: number;
+    name: string;
+    type: string;
+    size: number;
+    uploadedBy: string;
+    uploadedAt: string;
+    lastModifiedAt?: string;
+  }>;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class SphereService {
-  
+
   private http = inject(HttpClient);
-  
+
   private apiUrl = 'http://localhost:8080/api/spheres';
 
   getMySpheres(): Observable<Sphere[]> {
@@ -27,4 +55,27 @@ export class SphereService {
     const payload = { name, description };
     return this.http.post<any>(this.apiUrl, payload);
   }
+
+  getSphereDetail(sphereId: number): Observable<SphereDetail> {
+    return this.http.get<SphereDetail>(`${this.apiUrl}/${sphereId}`);
+  }
+
+  updateSphere(sphereId: number, name: string, description: string): Observable<Sphere> {
+    const payload = { name, description };
+    return this.http.put<Sphere>(`${this.apiUrl}/${sphereId}`, payload);
+  }
+
+  deleteSphere(sphereId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${sphereId}`);
+  }
+
+  removeMember(sphereId: number, userId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${sphereId}/members/${userId}`);
+  }
+
+  inviteUserByEmail(sphereId: number, email: string): Observable<void> {
+    const payload = { email };
+    return this.http.post<void>(`${this.apiUrl}/${sphereId}/invite`, payload);
+  }
 }
+

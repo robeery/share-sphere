@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 $primary: #007bff;
 $danger: #dc3545;
 
@@ -27,7 +29,7 @@ $danger: #dc3545;
 
 .form-group {
   margin-bottom: 1rem;
-  
+
   label {
     display: block;
     margin-bottom: 0.5rem;
@@ -71,7 +73,7 @@ $danger: #dc3545;
   margin-top: 1rem;
 
   &:hover {
-    background: darken($primary, 10%);
+    background: color.adjust($primary, $lightness: -10%);
   }
 }
 

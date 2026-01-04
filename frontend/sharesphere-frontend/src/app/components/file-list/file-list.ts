@@ -5,7 +5,7 @@ export interface FileSystemItem {
   id: number;
   name: string;
   type: string;
-  size?: string;
+  size?: number;  // Changed from string to number to match backend
   uploadedAt: Date | string;
   uploadedBy?: string;
 }
@@ -30,14 +30,14 @@ export class FileListComponent {
 
     switch (extension) {
       case 'pdf': return 'bi-file-earmark-pdf-fill pdf-icon';
-      case 'doc': 
+      case 'doc':
       case 'docx': return 'bi-file-earmark-word-fill word-icon';
-      case 'xls': 
+      case 'xls':
       case 'xlsx': return 'bi-file-earmark-excel-fill excel-icon';
-      case 'png': 
-      case 'jpg': 
+      case 'png':
+      case 'jpg':
       case 'jpeg': return 'bi-file-earmark-image-fill image-icon';
-      case 'zip': 
+      case 'zip':
       case 'rar': return 'bi-file-earmark-zip-fill zip-icon';
       case 'txt': return 'bi-file-earmark-text-fill text-icon';
       default: return 'bi-file-earmark-fill default-icon';
@@ -46,5 +46,15 @@ export class FileListComponent {
 
   onItemClicked(item: FileSystemItem) {
     this.itemClick.emit(item);
+  }
+
+  formatFileSize(bytes?: number): string {
+    if (!bytes || bytes === 0) return '-';
+
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   }
 }

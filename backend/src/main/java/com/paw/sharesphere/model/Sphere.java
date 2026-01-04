@@ -27,7 +27,18 @@ public class Sphere {
 
     @OneToMany(mappedBy = "sphere", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Set<SphereMember> members = new HashSet<>();
+
+    @OneToMany(mappedBy = "sphere", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<Document> documents = new HashSet<>();
+
+    @OneToMany(mappedBy = "sphere", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<SphereInvitation> invitations = new HashSet<>();
 
     @PrePersist
     protected void onCreate() {

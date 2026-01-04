@@ -114,8 +114,8 @@
               View All →
             </button>
           </div>
-            <app-file-list 
-                [items]="sphere.recentDocuments.slice(0, 5)" 
+            <app-file-list
+                [items]="sphere.recentDocuments.slice(0, 5)"
                 >
             </app-file-list>
         </div>
@@ -174,7 +174,7 @@
                   <div class="member-email">{{ member.email }}</div>
                   <div class="member-joined">Joined {{ formatDate(member.joinedAt) }}</div>
                 </div>
-                @if (sphere.role === 'ADMIN' && member.role !== 'ADMIN') {
+                @if ((sphere.role === 'OWNER' || sphere.role === 'ADMIN') && member.role !== 'OWNER') {
                   <div class="member-card-footer">
                     <button class="remove-btn-small" (click)="removeMember(member.id)">
                       Remove
@@ -196,10 +196,29 @@
           </button>
         </div>
 
-        <app-file-list 
-          [items]="sphere.recentDocuments"
-          (itemClick)="onFileClick($event)">
-        </app-file-list>
+        <div class="documents-list">
+          @for (doc of sphere.recentDocuments; track doc.id) {
+            <div class="document-item">
+              <div class="doc-info">
+                <div class="doc-name">{{ doc.name }}</div>
+                <div class="doc-meta">
+                  <span>{{ doc.type }}</span>
+                  <span>{{ formatFileSize(doc.size) }}</span>
+                  <span>Uploaded by {{ doc.uploadedBy }}</span>
+                  <span>{{ formatDate(doc.uploadedAt) }}</span>
+                </div>
+              </div>
+              <div class="doc-actions">
+                <button class="action-btn-small" (click)="downloadDocument(doc.id)" title="Download">
+                  ⬇️ Download
+                </button>
+                <button class="action-btn-small danger" (click)="deleteDocument(doc.id)" title="Delete">
+                  🗑️ Delete
+                </button>
+              </div>
+            </div>
+          }
+        </div>
 
       </div>
     }

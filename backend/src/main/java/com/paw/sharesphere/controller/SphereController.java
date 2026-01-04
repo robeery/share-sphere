@@ -1,8 +1,6 @@
 package com.paw.sharesphere.controller;
 
-import com.paw.sharesphere.dto.InviteRequestDto;
-import com.paw.sharesphere.dto.SphereDto;
-import com.paw.sharesphere.dto.SphereResponseDto;
+import com.paw.sharesphere.dto.*;
 import com.paw.sharesphere.service.SphereService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -33,17 +31,12 @@ public class SphereController {
         return ResponseEntity.ok(sphereService.getUserSpheres(authentication.getName()));
     }
 
-    @GetMapping("/{sphereId}")
-    public ResponseEntity<SphereResponseDto> getSphere(@PathVariable Long sphereId, Authentication authentication) {
-        return ResponseEntity.ok(sphereService.getSphere(sphereId, authentication.getName()));
-    }
-
     @GetMapping("/{id}")
-    public ResponseEntity<SphereResponseDto> getSphereById(
+    public ResponseEntity<SphereDetailResponseDto> getSphereDetail(
             @PathVariable Long id,
             Authentication authentication
     ) {
-        return ResponseEntity.ok(sphereService.getSphereById(id, authentication.getName()));
+        return ResponseEntity.ok(sphereService.getSphereDetail(id, authentication.getName()));
     }
 
     // --- TICKET #24 ---
@@ -56,4 +49,36 @@ public class SphereController {
         sphereService.inviteUser(id, authentication.getName(), inviteDto.email());
         return ResponseEntity.ok().build();
     }
+
+    // Update sphere details
+    @PutMapping("/{id}")
+    public ResponseEntity<SphereResponseDto> updateSphere(
+            @PathVariable Long id,
+            @Valid @RequestBody SphereDto dto,
+            Authentication authentication
+    ) {
+        return ResponseEntity.ok(sphereService.updateSphere(id, dto, authentication.getName()));
+    }
+
+    // Delete sphere
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteSphere(
+            @PathVariable Long id,
+            Authentication authentication
+    ) {
+        sphereService.deleteSphere(id, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
+
+    // Remove member from sphere
+    @DeleteMapping("/{sphereId}/members/{userId}")
+    public ResponseEntity<Void> removeMember(
+            @PathVariable Long sphereId,
+            @PathVariable Long userId,
+            Authentication authentication
+    ) {
+        sphereService.removeMemberFromSphere(sphereId, userId, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
 }
+

@@ -1,15 +1,15 @@
 /* You can add global styles to this file, and also import other style files */
 // Base styles - ORDER MATTERS!
-@import 'styles/base/variables';
-@import 'styles/base/reset';
-@import 'styles/base/typography';
+@use 'styles/base/variables' as *;
+@use 'styles/base/reset';
+@use 'styles/base/typography';
 
 // Utils
-@import 'styles/utils/functions';
-@import 'styles/utils/mixins';
+@use 'styles/utils/functions';
+@use 'styles/utils/mixins';
 
 // Themes
-@import 'styles/themes/default';
+@use 'styles/themes/default';
 
 // Global application styles
 html, body {

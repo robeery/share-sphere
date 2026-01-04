@@ -1,3 +1,5 @@
+@use '../base/variables' as *;
+
 // Default Light Theme for ShareSphere
 
 :root {
@@ -5,35 +7,35 @@
     --color-primary: #{$primary-color};
     --color-primary-dark: #{$primary-dark};
     --color-primary-light: #{$primary-light};
-    
+
     --color-text-primary: #{$text-primary};
     --color-text-secondary: #{$text-secondary};
     --color-text-disabled: #{$text-disabled};
-    
+
     --color-bg-primary: #{$bg-primary};
     --color-bg-secondary: #{$bg-secondary};
     --color-sidebar: #{$sidebar-bg};
-    
+
     --color-border: #{$border-color};
     --color-success: #{$success};
     --color-error: #{$error};
     --color-warning: #{$warning};
-    
+
     // Spacing
     --spacing-sm: #{$spacing-sm};
     --spacing-md: #{$spacing-md};
     --spacing-lg: #{$spacing-lg};
-    
+
     // Shadows
     --shadow-sm: #{$shadow-sm};
     --shadow-md: #{$shadow-md};
     --shadow-lg: #{$shadow-lg};
-    
+
     // Border radius
     --radius-md: #{$radius-md};
     --radius-lg: #{$radius-lg};
   }
-  
+
   // optional dark theme (pentru viitor)
   // [data-theme='dark'] {
   //   --color-bg-primary: #1a1a1a;

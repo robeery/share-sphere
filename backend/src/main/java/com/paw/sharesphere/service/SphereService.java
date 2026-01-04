@@ -1,17 +1,11 @@
 package com.paw.sharesphere.service;
 
-import com.paw.sharesphere.dto.SphereDto;
-import com.paw.sharesphere.dto.SphereResponseDto;
-import com.paw.sharesphere.model.Sphere;
-import com.paw.sharesphere.model.SphereInvitation;
-import com.paw.sharesphere.model.SphereMember;
-import com.paw.sharesphere.model.User;
+import com.paw.sharesphere.dto.*;
+import com.paw.sharesphere.model.*;
 import com.paw.sharesphere.model.enums.SphereRole;
-import com.paw.sharesphere.repository.SphereInvitationRepository;
-import com.paw.sharesphere.repository.SphereMemberRepository;
-import com.paw.sharesphere.repository.SphereRepository;
-import com.paw.sharesphere.repository.UserRepository;
+import com.paw.sharesphere.repository.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +13,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SphereService {
@@ -28,6 +23,7 @@ public class SphereService {
     private final UserRepository userRepository;
     private final SphereInvitationRepository invitationRepository;
     private final EmailService emailService;
+    private final DocumentRepository documentRepository;
 
     @Transactional
     public SphereResponseDto createSphere(SphereDto dto, String userEmail) {
@@ -111,9 +107,72 @@ public class SphereService {
         return mapToResponse(sphere, member.getRole());
     }
 
+    @Transactional(readOnly = true)
+    public SphereDetailResponseDto getSphereDetail(Long sphereId, String userEmail) {
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        SphereMember memberRecord = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(userEmail))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Access Denied: You are not a member of this sphere"));
+
+        // Find owner
+        User owner = sphere.getMembers().stream()
+                .filter(m -> m.getRole() == SphereRole.OWNER)
+                .map(SphereMember::getUser)
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Sphere owner not found"));
+
+        UserDto ownerDto = new UserDto(owner.getId(), owner.getEmail(), owner.getFirstName(), owner.getLastName());
+
+        // Map members
+        List<SphereMemberDto> membersDto = sphere.getMembers().stream()
+                .map(m -> new SphereMemberDto(
+                        m.getUser().getId(),
+                        m.getUser().getEmail(),
+                        m.getUser().getFirstName(),
+                        m.getUser().getLastName(),
+                        m.getRole().name(),
+                        m.getJoinedAt()
+                ))
+                .toList();
+
+        // Get recent documents (top 5)
+        List<Document> documents = documentRepository.findAllBySphereId(sphereId);
+        List<DocumentResponseDto> recentDocsDto = documents.stream()
+                .sorted((a, b) -> b.getCreatedAt().compareTo(a.getCreatedAt()))
+                .limit(5)
+                .map(d -> new DocumentResponseDto(
+                        d.getId(),
+                        d.getFileName(),
+                        d.getFileType(),
+                        d.getSize(),
+                        "System", // TODO: Add uploadedBy user reference to Document model
+                        d.getCreatedAt(),
+                        d.getCreatedAt()
+                ))
+                .toList();
+
+        return new SphereDetailResponseDto(
+                sphere.getId(),
+                sphere.getName(),
+                sphere.getDescription(),
+                memberRecord.getRole().name(),
+                sphere.getMembers().size(),
+                documents.size(),
+                sphere.getCreatedAt(),
+                ownerDto,
+                membersDto,
+                recentDocsDto
+        );
+    }
+
     // --- TICKET #24: Invite User ---
     @Transactional
     public void inviteUser(Long sphereId, String inviterEmail, String targetEmail) {
+        log.info("Inviting {} to sphere {} by {}", targetEmail, sphereId, inviterEmail);
+
         Sphere sphere = sphereRepository.findById(sphereId)
                 .orElseThrow(() -> new RuntimeException("Sphere not found"));
 
@@ -145,8 +204,10 @@ public class SphereService {
                     .build();
 
             sphereMemberRepository.save(newMembership);
+            log.info("User {} added directly to sphere {}", targetEmail, sphereId);
 
         } else {
+            log.info("User {} not found, sending invitation email", targetEmail);
 
             boolean invitationExists = invitationRepository.findAllByEmail(targetEmail).stream()
                     .anyMatch(inv -> inv.getSphere().getId().equals(sphereId));
@@ -163,9 +224,120 @@ public class SphereService {
 
             invitationRepository.save(invitation);
 
-            emailService.sendInvitationEmail(targetEmail, sphere.getName());
+            try {
+                log.info("Sending invitation email to {}", targetEmail);
+                emailService.sendInvitationEmail(targetEmail, sphere.getName());
+                log.info("Invitation email sent successfully to {}", targetEmail);
+            } catch (Exception e) {
+                log.error("Error sending invitation email to {}: {}", targetEmail, e.getMessage(), e);
+                // Don't fail - invitation is saved
+            }
         }
     }
 
+    @Transactional
+    public SphereResponseDto updateSphere(Long sphereId, SphereDto dto, String userEmail) {
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
 
+        SphereMember member = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(userEmail))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Access Denied: You are not a member of this sphere"));
+
+        if (member.getRole() != SphereRole.OWNER && member.getRole() != SphereRole.ADMIN) {
+            throw new RuntimeException("Only Owners and Admins can update sphere details");
+        }
+
+        sphere.setName(dto.name());
+        sphere.setDescription(dto.description());
+        sphere = sphereRepository.save(sphere);
+
+        return mapToResponse(sphere, member.getRole());
+    }
+
+    @Transactional
+    public void deleteSphere(Long sphereId, String userEmail) {
+        log.info("Attempting to delete sphere: {} by user: {}", sphereId, userEmail);
+
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        SphereMember member = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(userEmail))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Access Denied: You are not a member of this sphere"));
+
+        if (member.getRole() != SphereRole.OWNER) {
+            throw new RuntimeException("Only the Owner can delete the sphere");
+        }
+
+        log.info("Deleting sphere: {} with {} members and {} documents",
+            sphereId, sphere.getMembers().size(), sphere.getDocuments().size());
+
+        sphereRepository.delete(sphere);
+        log.info("Sphere deleted successfully: {}", sphereId);
+    }
+
+    @Transactional
+    public void removeMemberFromSphere(Long sphereId, Long userId, String requesterEmail) {
+        log.info("Attempting to remove user ID {} from sphere {} by {}", userId, sphereId, requesterEmail);
+
+        try {
+            Sphere sphere = sphereRepository.findById(sphereId)
+                    .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+            // Initialize the members collection to avoid LazyInitializationException
+            org.hibernate.Hibernate.initialize(sphere.getMembers());
+
+            log.info("Sphere members count: {}", sphere.getMembers().size());
+            log.info("Member User IDs in sphere: {}",
+                    sphere.getMembers().stream().map(m -> m.getUser().getId()).toList());
+
+            SphereMember requester = sphere.getMembers().stream()
+                    .filter(m -> m.getUser().getEmail().equals(requesterEmail))
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Access Denied: You are not a member of this sphere"));
+
+            if (requester.getRole() != SphereRole.OWNER && requester.getRole() != SphereRole.ADMIN) {
+                throw new RuntimeException("Only Owners and Admins can remove members");
+            }
+
+            // Find member by User ID (not SphereMember ID!)
+            log.info("Looking for member with User ID: {}", userId);
+            SphereMember memberToRemove = sphere.getMembers().stream()
+                    .filter(m -> {
+                        boolean matches = m.getUser().getId().equals(userId);
+                        log.info("Comparing: m.getUser().getId()={} with userId={}, equals={}",
+                                m.getUser().getId(), userId, matches);
+                        return matches;
+                    })
+                    .findFirst()
+                    .orElseThrow(() -> new RuntimeException("Member not found in this sphere"));
+
+            if (memberToRemove.getRole() == SphereRole.OWNER) {
+                throw new RuntimeException("Cannot remove the sphere owner");
+            }
+
+            log.info("Removing member with User ID {} (Email: {}) from sphere {}",
+                    userId, memberToRemove.getUser().getEmail(), sphereId);
+            
+            // Remove from Sphere
+            sphere.getMembers().remove(memberToRemove);
+            
+            // Remove from User
+            User user = memberToRemove.getUser();
+            if (user != null) {
+                user.getSpheresJoined().remove(memberToRemove);
+            }
+
+            // Explicit delete
+            sphereMemberRepository.delete(memberToRemove);
+            
+            log.info("Member removed successfully");
+        } catch (Exception e) {
+            log.error("Error in removeMemberFromSphere: ", e);
+            throw e;
+        }
+    }
 }

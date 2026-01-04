@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 $primary: #007bff;
 $bg-color: #f4f6f8;
 $text-muted: #666;
@@ -44,7 +46,7 @@ $danger: #dc3545;
     border-radius: 6px;
     font-size: 1rem;
     font-family: inherit;
-    box-sizing: border-box; 
+    box-sizing: border-box;
 
     &:focus {
       outline: none;
@@ -87,7 +89,7 @@ $danger: #dc3545;
     font-weight: 600;
     transition: background 0.3s;
 
-    &:hover { background: darken($primary, 10%); }
+    &:hover { background: color.adjust($primary, $lightness: -10%); }
     &:disabled { background: #ccc; cursor: not-allowed; }
   }
 }

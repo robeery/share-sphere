@@ -1,43 +1,16 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { SphereService, Sphere } from '../../services/sphere.service';
-import { of, Subscription } from 'rxjs';
-import { delay } from 'rxjs/operators';
+import { ActivatedRoute, Router } from '@angular/router';
+import { SphereService, SphereDetail } from '../../services/sphere.service';
+import { DocumentService } from '../../services/document.service';
+import { Subscription } from 'rxjs';
 import { FileListComponent } from '../../components/file-list/file-list';
 
-interface SphereDetail extends Sphere {
-  memberCount: number;
-  documentCount: number;
-  owner: {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-  };
-  members: Array<{
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: string;
-    joinedAt: string;
-  }>;
-  recentDocuments: Array<{
-    id: number;
-    name: string;
-    type: string;
-    size: string;
-    uploadedBy: string;
-    uploadedAt: string;
-    lastModifiedAt?: string
-  }>;
-}
 
 @Component({
   selector: 'app-sphere-detail',
   standalone: true,
-  imports: [CommonModule, RouterLink, FileListComponent],
+  imports: [CommonModule, FileListComponent],
   templateUrl: './sphere-detail.component.html',
   styleUrl: './sphere-detail.component.scss'
 })
@@ -48,43 +21,12 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   activeTab: 'overview' | 'members' | 'documents' = 'overview';
   private routeSubscription?: Subscription;
 
-  private mockSphereDetails: SphereDetail = {
-    id: 1,
-    name: 'Project Alpha',
-    description: 'Main project workspace for team collaboration and document sharing',
-    createdAt: '2025-01-15T10:30:00',
-    role: 'ADMIN',
-    memberCount: 8,
-    documentCount: 24,
-    owner: {
-      id: 1,
-      firstName: 'John',
-      lastName: 'Doe',
-      email: 'john.doe@example.com'
-    },
-    members: [
-      { id: 1, firstName: 'John', lastName: 'Doe', email: 'john.doe@example.com', role: 'ADMIN', joinedAt: '2025-01-15' },
-      { id: 2, firstName: 'Jane', lastName: 'Smith', email: 'jane.smith@example.com', role: 'MEMBER', joinedAt: '2025-01-16' },
-      { id: 3, firstName: 'Mike', lastName: 'Johnson', email: 'mike.johnson@example.com', role: 'MEMBER', joinedAt: '2025-01-17' },
-      { id: 4, firstName: 'Sarah', lastName: 'Williams', email: 'sarah.williams@example.com', role: 'MEMBER', joinedAt: '2025-01-18' },
-      { id: 5, firstName: 'Robert', lastName: 'Brown', email: 'robert.brown@example.com', role: 'MEMBER', joinedAt: '2025-01-19' },
-      { id: 6, firstName: 'Emily', lastName: 'Davis', email: 'emily.davis@example.com', role: 'VIEWER', joinedAt: '2025-01-20' },
-      { id: 7, firstName: 'David', lastName: 'Miller', email: 'david.miller@example.com', role: 'VIEWER', joinedAt: '2025-01-21' },
-      { id: 8, firstName: 'Lisa', lastName: 'Wilson', email: 'lisa.wilson@example.com', role: 'MEMBER', joinedAt: '2025-01-22' }
-    ],
-    recentDocuments: [
-      { id: 1, name: 'Project Proposal.pdf', type: 'PDF', size: '2.4 MB', uploadedBy: 'John Doe', uploadedAt: '2025-01-20T14:30:00' },
-      { id: 2, name: 'Meeting Notes.docx', type: 'DOCX', size: '156 KB', uploadedBy: 'Jane Smith', uploadedAt: '2025-01-20T11:15:00' },
-      { id: 3, name: 'Budget_2025.xlsx', type: 'XLSX', size: '892 KB', uploadedBy: 'Mike Johnson', uploadedAt: '2025-01-19T16:45:00' },
-      { id: 4, name: 'Design_Mockup.png', type: 'PNG', size: '3.1 MB', uploadedBy: 'Sarah Williams', uploadedAt: '2025-01-19T09:20:00' },
-      { id: 5, name: 'Requirements.pdf', type: 'PDF', size: '1.8 MB', uploadedBy: 'Robert Brown', uploadedAt: '2025-01-18T13:00:00' }
-    ]
-  };
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private sphereService: SphereService,
+    private documentService: DocumentService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -106,17 +48,22 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
     console.log('[SphereDetail] Started loading, isLoading:', this.isLoading);
 
-    // TODO: Replace with real API call when backend is ready
-    // this.sphereService.getSphereById(this.sphereId!).subscribe({...});
-
-    // Simulated API call
-    of(this.mockSphereDetails).pipe(delay(500)).subscribe({
+    // Real API call to backend
+    this.sphereService.getSphereDetail(this.sphereId!).subscribe({
       next: (sphere) => {
-        console.log('[SphereDetail] Received sphere data:', sphere);
-        this.sphere = { ...sphere, id: this.sphereId! };
+        console.log('[SphereDetail] ========== RECEIVED FRESH DATA FROM BACKEND ==========');
+        console.log('[SphereDetail] Sphere ID:', sphere.id);
+        console.log('[SphereDetail] Sphere Name:', sphere.name);
+        console.log('[SphereDetail] Members Count:', sphere.members?.length || 0);
+        console.log('[SphereDetail] All Members:', sphere.members);
+        console.log('[SphereDetail] Member IDs:', sphere.members?.map(m => m.id) || []);
+        console.log('[SphereDetail] =====================================================');
+
+        this.sphere = sphere;
         this.isLoading = false;
         this.cdr.detectChanges();
-        console.log('[SphereDetail] Finished loading, isLoading:', this.isLoading);
+
+        console.log('[SphereDetail] UI updated - now displaying', this.sphere.members?.length, 'members');
       },
       error: (error) => {
         console.error('[SphereDetail] Error loading sphere:', error);
@@ -156,11 +103,17 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`;
   }
 
+  trackByMemberId(index: number, member: any): number {
+    return member.id;
+  }
+
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const now = new Date();
+
+    // Use floor instead of ceil for accurate day difference
     const diffTime = Math.abs(now.getTime() - date.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
     if (diffDays === 0) {
       return 'Today';
@@ -174,31 +127,156 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   }
 
   downloadDocument(documentId: number): void {
-    console.log(`[SIMULATED] Downloading document ${documentId}`);
-    alert('Download functionality will be implemented with backend');
+    if (!this.sphereId) return;
+
+    this.documentService.downloadDocument(this.sphereId, documentId).subscribe({
+      next: (blob) => {
+        // Find document name
+        const doc = this.sphere?.recentDocuments.find(d => d.id === documentId);
+        const filename = doc?.name || `document_${documentId}`;
+
+        // Create download link
+        const url = window.URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (error) => {
+        console.error('Error downloading document:', error);
+        alert('Error downloading document. Please try again.');
+      }
+    });
   }
 
-  removeMember(memberId: number): void {
+  deleteDocument(documentId: number): void {
+    if (!this.sphereId) return;
+
+    if (confirm('Are you sure you want to delete this document?')) {
+      this.documentService.deleteDocument(this.sphereId, documentId).subscribe({
+        next: () => {
+          console.log('Document deleted successfully');
+          alert('Document deleted successfully!');
+          // Reload sphere details
+          this.loadSphereDetails();
+        },
+        error: (error) => {
+          console.error('Error deleting document:', error);
+          const errorMessage = error.error?.message || error.message || 'Error deleting document';
+          alert(errorMessage);
+        }
+      });
+    }
+  }
+
+  formatFileSize(bytes?: number): string {
+    if (!bytes || bytes === 0) return '-';
+
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+    return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
+  }
+
+ removeMember(memberId: number): void {
+    if (!this.sphereId) return;
+
     if (confirm('Are you sure you want to remove this member?')) {
-      console.log(`[SIMULATED] Removing member ${memberId}`);
-      alert('Remove member functionality will be implemented with backend');
+      console.log('========== REMOVE MEMBER STARTED ==========');
+      console.log('Member ID to remove:', memberId);
+      console.log('Sphere ID:', this.sphereId);
+      console.log('Current member count BEFORE remove:', this.sphere?.members.length);
+      console.log('Current member IDs:', this.sphere?.members.map(m => m.id));
+
+      this.sphereService.removeMember(this.sphereId, memberId).subscribe({
+        next: () => {
+          console.log('✅ Backend confirmed: Member removed successfully');
+          alert('Member removed successfully!');
+
+          console.log('Now reloading sphere details...');
+          this.loadSphereDetails();
+        },
+        error: (error) => {
+          console.error('❌ Error removing member:', error);
+          console.error('Error status:', error.status);
+          console.error('Error details:', error.error);
+          const errorMessage = error.error?.message || error.message || 'Error removing member';
+          alert(errorMessage);
+        }
+      });
     }
   }
 
   uploadDocument(): void {
-    console.log('[SIMULATED] Upload document');
-    alert('Upload functionality will be implemented with backend');
+    if (!this.sphereId) return;
+
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.onchange = (e: any) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      this.documentService.uploadDocument(this.sphereId!, file).subscribe({
+        next: (document) => {
+          console.log('Document uploaded successfully:', document);
+          alert('Document uploaded successfully!');
+          // Reload sphere details to show new document
+          this.loadSphereDetails();
+        },
+        error: (error) => {
+          console.error('Error uploading document:', error);
+          alert('Error uploading document. Please try again.');
+        }
+      });
+    };
+    input.click();
   }
 
   editSphere(): void {
-    console.log('[SIMULATED] Edit sphere');
-    alert('Edit functionality will be implemented with backend');
+    if (!this.sphereId || !this.sphere) return;
+
+    const newName = prompt('Enter new sphere name:', this.sphere.name);
+    if (newName === null) return; // User cancelled
+
+    const newDescription = prompt('Enter new description:', this.sphere.description);
+    if (newDescription === null) return; // User cancelled
+
+    this.sphereService.updateSphere(this.sphereId, newName, newDescription).subscribe({
+      next: () => {
+        console.log('Sphere updated successfully');
+        alert('Sphere updated successfully!');
+        // Reload sphere details
+        this.loadSphereDetails();
+      },
+      error: (error) => {
+        console.error('Error updating sphere:', error);
+        const errorMessage = error.error?.message || error.message || 'Error updating sphere';
+        alert(errorMessage);
+      }
+    });
   }
 
   deleteSphere(): void {
+    if (!this.sphereId) return;
+
     if (confirm('Are you sure you want to delete this sphere? This action cannot be undone.')) {
-      console.log('[SIMULATED] Delete sphere');
-      alert('Delete functionality will be implemented with backend');
+      console.log('Deleting sphere:', this.sphereId);
+      this.sphereService.deleteSphere(this.sphereId).subscribe({
+        next: () => {
+          console.log('Sphere deleted successfully');
+          alert('Sphere deleted successfully!');
+          console.log('Navigating to dashboard...');
+          // Navigate back to dashboard
+          this.router.navigate(['/dashboard']);
+        },
+        error: (error) => {
+          console.error('Error deleting sphere:', error);
+          const errorMessage = error.error?.message || error.message || 'Error deleting sphere';
+          alert(errorMessage);
+        }
+      });
     }
   }
 

@@ -212,6 +212,14 @@ public class DocumentServiceImpl implements DocumentService {
     }
 
     private DocumentResponseDto mapToDto(Document doc) {
-        return new DocumentResponseDto(doc.getId(), doc.getFileName(), doc.getFileType(), doc.getSize());
+        return new DocumentResponseDto(
+                doc.getId(),
+                doc.getFileName(),
+                doc.getFileType(),
+                doc.getSize(),
+                "System", // TODO: Add uploadedBy field to Document model
+                doc.getCreatedAt(),
+                doc.getCreatedAt() // Using createdAt as lastModifiedAt for now
+        );
     }
 }

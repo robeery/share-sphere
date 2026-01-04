@@ -1,22 +1,24 @@
+@use '../base/variables' as *;
+
 // Spacing function - convertește multiplicatori în valori
 @function spacing($multiplier) {
     @return $spacing-md * $multiplier;
   }
-  
+
   // Lighten/Darken cu procent
   @function tint($color, $percentage) {
     @return mix(white, $color, $percentage);
   }
-  
+
   @function shade($color, $percentage) {
     @return mix(black, $color, $percentage);
   }
-  
+
   // Convert px to rem
   @function rem($pixels) {
     @return #{$pixels / 16}rem;
   }
-  
+
   // Get z-index by layer name
   @function z($layer) {
     $z-indexes: (
@@ -26,6 +28,6 @@
       'modal': $z-modal,
       'tooltip': $z-tooltip,
     );
-  
+
     @return map-get($z-indexes, $layer);
   }

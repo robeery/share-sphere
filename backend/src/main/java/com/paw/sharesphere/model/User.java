@@ -35,13 +35,14 @@ public class User implements UserDetails {
     private String password;
 
     @Column(name = "mfa_enabled")
-    private boolean mfaEnabled = false;
+    private Boolean mfaEnabled = false;
 
     @Column(name = "mfa_secret")
     private String mfaSecret;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     @ToString.Exclude
+    @EqualsAndHashCode.Exclude
     private Set<SphereMember> spheresJoined = new HashSet<>();
 
 

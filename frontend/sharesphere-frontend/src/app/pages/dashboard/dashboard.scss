@@ -1,5 +1,7 @@
-$primary: #007bff; 
-$primary-dark: darken($primary, 10%);
+@use 'sass:color';
+
+$primary: #007bff;
+$primary-dark: color.adjust($primary, $lightness: -10%);
 $danger: #c500fc;
 $success: #0008ff;
 $warning: #ffc107;
@@ -58,7 +60,7 @@ $border-radius: 8px;
 // Cards Grid
 .sphere-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); 
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 1.5rem;
   width: 100%;
   max-width: 1200px;

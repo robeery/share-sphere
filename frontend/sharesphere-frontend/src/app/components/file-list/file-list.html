@@ -1,5 +1,5 @@
 <div class="paw-container">
-  
+
   <!-- HEADER -->
   <div class="paw-row header">
     <div class="cell-icon"></div>
@@ -14,7 +14,7 @@
   <!-- LISTA -->
   <div class="body-list">
     <div *ngFor="let item of items" class="paw-row item" (click)="onItemClicked(item)">
-      
+
       <!-- 1. Icon -->
       <div class="cell-icon">
         <i [class]="'bi ' + getIconClass(item)"></i>
@@ -33,7 +33,7 @@
       </div>
 
       <!-- 4. Size -->
-      <div class="cell-size">{{ item.size || '-' }}</div>
+      <div class="cell-size">{{ formatFileSize(item.size) }}</div>
 
       <!-- 5. User -->
       <div class="cell-user">{{ item.uploadedBy || 'System' }}</div>
@@ -43,7 +43,7 @@
 
       <!-- 7. Actions -->
       <div class="cell-actions">
-        <button class="action-btn" 
+        <button class="action-btn"
                 *ngIf="item.type !== 'FOLDER' && item.type !== 'DIR'"
                 (click)="$event.stopPropagation()">
           <i class="bi bi-download"></i>

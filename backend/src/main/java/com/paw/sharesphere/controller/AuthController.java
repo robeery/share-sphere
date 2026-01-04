@@ -52,7 +52,7 @@ public class AuthController {
                 .orElseThrow(() -> new RuntimeException("Error: User not found."));
 
 
-        if (user.isMfaEnabled()) {
+        if (Boolean.TRUE.equals(user.getMfaEnabled())) {
             if (loginRequest.getCode() == null || loginRequest.getCode().isEmpty()) {
 
                 return ResponseEntity.status(HttpStatus.ACCEPTED)
@@ -76,7 +76,7 @@ public class AuthController {
                 user.getEmail(),
                 user.getFirstName(),
                 user.getLastName(),
-                user.isMfaEnabled()
+                Boolean.TRUE.equals(user.getMfaEnabled())
         ));
     }
 

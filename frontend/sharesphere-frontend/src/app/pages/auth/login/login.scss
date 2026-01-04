@@ -1,3 +1,5 @@
+@use 'sass:color';
+
 $primary: #007bff; // Albastrul ShareSphere
 $danger: #dc3545;
 
@@ -20,26 +22,26 @@ $danger: #dc3545;
   .header {
     text-align: center;
     margin-bottom: 2rem;
-    h2 { 
-      color: $primary; 
-      margin: 0; 
+    h2 {
+      color: $primary;
+      margin: 0;
     }
-    p { 
-      color: #666; 
-      margin-top: 5px; 
+    p {
+      color: #666;
+      margin-top: 5px;
     }
   }
 }
 
 .form-group {
   margin-bottom: 1rem;
-  
+
   label {
     display: block;
     margin-bottom: 0.5rem;
     font-weight: 500;
     font-size: 0.9rem;
-    color: #333; 
+    color: #333;
   }
 
   input {
@@ -78,7 +80,7 @@ $danger: #dc3545;
   margin-top: 1rem;
 
   &:hover {
-    background: darken($primary, 10%);
+    background: color.adjust($primary, $lightness: -10%);
   }
 }
 
@@ -86,7 +88,7 @@ $danger: #dc3545;
   text-align: center;
   margin-top: 1.5rem;
   font-size: 0.9rem;
-  
+
   a {
     color: $primary;
     text-decoration: none;
@@ -119,7 +121,7 @@ $danger: #dc3545;
   color: #666;
   text-decoration: none;
   font-size: 0.9rem;
-  
+
   &:hover {
     text-decoration: underline;
     color: #333;

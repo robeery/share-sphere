@@ -8,6 +8,33 @@
   </div>
 
   <div class="content-container">
+    <!-- Email Invitation Section -->
+    <div class="email-section">
+      <h2>Invite via Email</h2>
+      <p class="subtitle-small">Send invitations to people who don't have an account yet</p>
+      <div class="email-input-group">
+        <input
+          type="email"
+          [(ngModel)]="emailInput"
+          placeholder="Enter email address"
+          (keyup.enter)="addEmail()"
+          class="email-input"
+        />
+        <button
+          class="send-invite-btn"
+          (click)="addEmail()"
+          [disabled]="isAdding || !emailInput.trim()"
+        >
+          @if (isAdding) {
+            <span class="spinner"></span>
+            Sending...
+          } @else {
+            Send Invitation
+          }
+        </button>
+      </div>
+    </div>
+
     <!-- Search Section -->
     <div class="search-section">
       <h2>Search Users</h2>
