@@ -1,0 +1,68 @@
+package com.paw.sharesphere.service.impl;
+
+import com.paw.sharesphere.dto.FolderDto;
+import com.paw.sharesphere.dto.FolderResponseDto;
+import com.paw.sharesphere.model.Folder;
+import com.paw.sharesphere.model.Sphere;
+import com.paw.sharesphere.repository.FolderRepository;
+import com.paw.sharesphere.repository.SphereRepository;
+import com.paw.sharesphere.service.FolderService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+
+@Service
+@RequiredArgsConstructor
+public class FolderServiceImpl implements FolderService {
+
+    private final FolderRepository folderRepository;
+    private final SphereRepository sphereRepository;
+
+    @Override
+    @Transactional
+    public FolderResponseDto createFolder(Long sphereId, FolderDto dto, String creatorEmail) {
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        Long parentId = dto.parentFolderId();
+        Folder parent = null;
+
+        if (parentId != null) {
+            parent = folderRepository.findByIdAndSphereId(parentId, sphereId)
+                    .orElseThrow(() -> new RuntimeException("Parent folder not found in this sphere"));
+        }
+
+        // Check for duplicate name in same parent
+        boolean exists;
+        if (parent == null) {
+            exists = folderRepository.existsBySphereIdAndParentIsNullAndName(sphereId, dto.name());
+        } else {
+            exists = folderRepository.existsBySphereIdAndParentIdAndName(sphereId, parent.getId(), dto.name());
+        }
+
+        if (exists) {
+            throw new RuntimeException("A folder with this name already exists in the target location");
+        }
+
+        Folder folder = Folder.builder()
+                .name(dto.name())
+                .sphere(sphere)
+                .parent(parent)
+                .createdBy(creatorEmail)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        folder = folderRepository.save(folder);
+
+        return new FolderResponseDto(
+                folder.getId(),
+                folder.getName(),
+                folder.getParent() != null ? folder.getParent().getId() : null,
+                folder.getSphere().getId(),
+                folder.getCreatedBy(),
+                folder.getCreatedAt()
+        );
+    }
+}
