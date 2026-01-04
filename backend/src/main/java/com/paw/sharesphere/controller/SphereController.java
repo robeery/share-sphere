@@ -6,6 +6,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -41,6 +42,7 @@ public class SphereController {
 
     // --- TICKET #24 ---
     @PostMapping("/{id}/invite")
+    @PreAuthorize("@permissionService.canInvite(#id, authentication.name)")
     public ResponseEntity<Void> inviteUser(
             @PathVariable Long id,
             @Valid @RequestBody InviteRequestDto inviteDto,
@@ -52,6 +54,7 @@ public class SphereController {
 
     // Update sphere details
     @PutMapping("/{id}")
+    @PreAuthorize("@permissionService.canUpdateSphere(#id, authentication.name)")
     public ResponseEntity<SphereResponseDto> updateSphere(
             @PathVariable Long id,
             @Valid @RequestBody SphereDto dto,
@@ -62,6 +65,7 @@ public class SphereController {
 
     // Delete sphere
     @DeleteMapping("/{id}")
+    @PreAuthorize("@permissionService.isOwner(#id, authentication.name)")
     public ResponseEntity<Void> deleteSphere(
             @PathVariable Long id,
             Authentication authentication
@@ -72,6 +76,7 @@ public class SphereController {
 
     // Remove member from sphere
     @DeleteMapping("/{sphereId}/members/{userId}")
+    @PreAuthorize("@permissionService.canRemoveMember(#sphereId, authentication.name)")
     public ResponseEntity<Void> removeMember(
             @PathVariable Long sphereId,
             @PathVariable Long userId,
