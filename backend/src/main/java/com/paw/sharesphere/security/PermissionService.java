@@ -10,4 +10,6 @@ public interface PermissionService {
 
     boolean canRemoveMember(Long sphereId, String requesterEmail);
 
+    boolean canCreateContent(Long sphereId, String userEmail);
+
 }

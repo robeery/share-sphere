@@ -79,10 +79,26 @@ class PermissionServiceImplTest {
     }
 
     @Test
+    void canCreateContent_editorAllowed() {
+        Sphere sphere = new Sphere();
+        sphere.setMembers(new HashSet<>());
+
+        User editor = new User(); editor.setEmail("ed@e.com");
+        SphereMember editorMember = new SphereMember(); editorMember.setUser(editor); editorMember.setRole(SphereRole.EDITOR);
+        sphere.getMembers().add(editorMember);
+
+        when(sphereRepository.findById(anyLong())).thenReturn(Optional.of(sphere));
+
+        assertTrue(permissionService.canCreateContent(3L, "ed@e.com"));
+        assertFalse(permissionService.canCreateContent(3L, "someone@e.com"));
+    }
+
+    @Test
     void nonExistingSphere_returnsFalse() {
         when(sphereRepository.findById(anyLong())).thenReturn(Optional.empty());
 
         assertFalse(permissionService.canInvite(99L, "a@b.com"));
         assertFalse(permissionService.isOwner(99L, "a@b.com"));
+        assertFalse(permissionService.canCreateContent(99L, "a@b.com"));
     }
 }

@@ -40,6 +40,12 @@ public class PermissionServiceImpl implements PermissionService {
         return hasRoleInSphere(sphereId, requesterEmail, SphereRole.OWNER, SphereRole.ADMIN);
     }
 
+    @Override
+    public boolean canCreateContent(Long sphereId, String userEmail) {
+        // Allow Owner, Admin and Editor to create content (folders, documents)
+        return hasRoleInSphere(sphereId, userEmail, SphereRole.OWNER, SphereRole.ADMIN, SphereRole.EDITOR);
+    }
+
     private boolean hasRoleInSphere(Long sphereId, String userEmail, SphereRole... allowed) {
         Optional<Sphere> sphereOpt = sphereRepository.findById(sphereId);
         if (sphereOpt.isEmpty()) return false;
