@@ -23,7 +23,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
         errorMessage = `Network error: ${error.error.message}`;
         errorNotificationService.showError(errorMessage);
       } else {
-        
+
         //backend ul a returnat cod de raspuns
         switch (error.status) {
           case 400:
@@ -31,12 +31,12 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
             break;
           case 401:
             errorMessage = 'Unauthorized. Please login again.';
-            
+
             authService.logout();
             router.navigate(['/login']);
             break;
           case 403:
-            errorMessage = 'Access forbidden. You do not have permission to access this resource.';
+            errorMessage = error.error?.message || 'You don\'t have permission to perform this action. This action requires Owner or Admin role.';
             break;
           case 404:
             errorMessage = error.error?.message || 'Resource not found.';

@@ -46,6 +46,13 @@ public class PermissionServiceImpl implements PermissionService {
         return hasRoleInSphere(sphereId, userEmail, SphereRole.OWNER, SphereRole.ADMIN, SphereRole.EDITOR);
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isMember(Long sphereId, String userEmail) {
+        // Check if user is a member with any role
+        return hasRoleInSphere(sphereId, userEmail, SphereRole.OWNER, SphereRole.ADMIN, SphereRole.EDITOR, SphereRole.VIEWER);
+    }
+
     private boolean hasRoleInSphere(Long sphereId, String userEmail, SphereRole... allowed) {
         Optional<Sphere> sphereOpt = sphereRepository.findById(sphereId);
         if (sphereOpt.isEmpty()) return false;

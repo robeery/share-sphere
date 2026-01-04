@@ -1,9 +1,12 @@
 package com.paw.sharesphere.controller;
 
 import com.paw.sharesphere.dto.*;
+import com.paw.sharesphere.service.ActivityLogService;
 import com.paw.sharesphere.service.SphereService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +21,7 @@ import java.util.List;
 public class SphereController {
 
     private final SphereService sphereService;
+    private final ActivityLogService activityLogService;
 
     @PostMapping
     public ResponseEntity<SphereResponseDto> createSphere(
@@ -84,6 +88,32 @@ public class SphereController {
     ) {
         sphereService.removeMemberFromSphere(sphereId, userId, authentication.getName());
         return ResponseEntity.noContent().build();
+    }
+
+    // Update member role
+    @PutMapping("/{sphereId}/members/{userId}/role")
+    @PreAuthorize("@permissionService.isOwner(#sphereId, authentication.name)")
+    public ResponseEntity<Void> updateMemberRole(
+            @PathVariable Long sphereId,
+            @PathVariable Long userId,
+            @Valid @RequestBody UpdateMemberRoleDto dto,
+            Authentication authentication
+    ) {
+        sphereService.updateMemberRole(sphereId, userId, dto.role(), authentication.getName());
+        return ResponseEntity.ok().build();
+    }
+
+    // Get activity logs for a sphere with pagination
+    @GetMapping("/{sphereId}/activity")
+    @PreAuthorize("@permissionService.isMember(#sphereId, authentication.name)")
+    public ResponseEntity<ActivityLogPageDto> getActivityLogs(
+            @PathVariable Long sphereId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            Authentication authentication
+    ) {
+        Pageable pageable = PageRequest.of(page, size);
+        return ResponseEntity.ok(activityLogService.getSphereActivityLogs(sphereId, pageable));
     }
 }
 

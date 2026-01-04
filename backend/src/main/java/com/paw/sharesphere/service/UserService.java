@@ -1,6 +1,7 @@
 package com.paw.sharesphere.service;
 
 import com.paw.sharesphere.dto.UserDto;
+import com.paw.sharesphere.exception.BadRequestException;
 import com.paw.sharesphere.model.Sphere;
 import com.paw.sharesphere.model.SphereInvitation;
 import com.paw.sharesphere.model.SphereMember;
@@ -34,7 +35,7 @@ public class UserService {
     @Transactional
     public User registerUser(String email, String password, String firstName, String lastName) {
         if (userRepository.findByEmail(email).isPresent()) {
-            throw new RuntimeException("User with this email already exists");
+            throw new BadRequestException("User with this email already exists");
         }
 
         User user = new User();
@@ -83,29 +84,29 @@ public class UserService {
     @Transactional
     public void addUserToSphere(Long sphereId, Long userId, String requesterEmail) {
         Sphere sphere = sphereRepository.findById(sphereId)
-                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+                .orElseThrow(() -> new BadRequestException("Sphere not found"));
 
         User requester = userRepository.findByEmail(requesterEmail)
-                .orElseThrow(() -> new RuntimeException("Requester not found"));
+                .orElseThrow(() -> new BadRequestException("Requester not found"));
 
         SphereMember requesterMembership = sphere.getMembers().stream()
                 .filter(m -> m.getUser().getId().equals(requester.getId()))
                 .findFirst()
-                .orElseThrow(() -> new RuntimeException("You are not a member of this sphere"));
+                .orElseThrow(() -> new BadRequestException("You are not a member of this sphere"));
 
         if (requesterMembership.getRole() != SphereRole.OWNER &&
             requesterMembership.getRole() != SphereRole.ADMIN) {
-            throw new RuntimeException("Only Owners and Admins can add members");
+            throw new BadRequestException("Only Owners and Admins can add members");
         }
 
         User userToAdd = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User to add not found"));
+                .orElseThrow(() -> new BadRequestException("User to add not found"));
 
         boolean alreadyMember = sphere.getMembers().stream()
                 .anyMatch(m -> m.getUser().getId().equals(userId));
 
         if (alreadyMember) {
-            throw new RuntimeException("User is already a member of this sphere");
+            throw new BadRequestException("User is already a member of this sphere");
         }
 
         SphereMember newMembership = SphereMember.builder()

@@ -286,12 +286,26 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-    onFileClick(file: any) {
+  onFileClick(file: any) {
     console.log('Selected file:', file);
     if (file.type === 'FILE') {
       alert(`Downloading ${file.name}...`);
     } else {
       console.log('Entering folder:', file.name);
+    }
+  }
+
+  onDocumentClick(document: any): void {
+    // When user clicks a document in the file list, download it
+    if (document && document.id) {
+      this.downloadDocument(document.id);
+    }
+  }
+
+  onDocumentDeleteClick(document: any): void {
+    // When user clicks delete button on a document
+    if (document && document.id) {
+      this.deleteDocument(document.id);
     }
   }
 }

@@ -2,6 +2,7 @@ package com.paw.sharesphere.service;
 
 import com.paw.sharesphere.dto.*;
 import com.paw.sharesphere.model.*;
+import com.paw.sharesphere.model.enums.ActivityType;
 import com.paw.sharesphere.model.enums.SphereRole;
 import com.paw.sharesphere.repository.*;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ public class SphereService {
     private final SphereInvitationRepository invitationRepository;
     private final EmailService emailService;
     private final DocumentRepository documentRepository;
+    private final ActivityLogService activityLogService;
 
     @Transactional
     public SphereResponseDto createSphere(SphereDto dto, String userEmail) {
@@ -44,6 +46,17 @@ public class SphereService {
                 .build();
 
         sphereMemberRepository.save(membership);
+
+        // Log activity
+        activityLogService.logActivity(
+                sphere,
+                owner,
+                ActivityType.SPHERE_CREATED,
+                String.format("%s %s created the sphere", owner.getFirstName(), owner.getLastName()),
+                "SPHERE",
+                sphere.getId(),
+                sphere.getName()
+        );
 
         return mapToResponse(sphere, SphereRole.OWNER);
     }
@@ -206,6 +219,19 @@ public class SphereService {
             sphereMemberRepository.save(newMembership);
             log.info("User {} added directly to sphere {}", targetEmail, sphereId);
 
+            // Log activity
+            activityLogService.logActivity(
+                    sphere,
+                    inviter.getUser(),
+                    ActivityType.MEMBER_ADDED,
+                    String.format("%s %s added %s %s to the sphere",
+                            inviter.getUser().getFirstName(), inviter.getUser().getLastName(),
+                            targetUser.getFirstName(), targetUser.getLastName()),
+                    "MEMBER",
+                    targetUser.getId(),
+                    targetUser.getEmail()
+            );
+
         } else {
             log.info("User {} not found, sending invitation email", targetEmail);
 
@@ -228,6 +254,18 @@ public class SphereService {
                 log.info("Sending invitation email to {}", targetEmail);
                 emailService.sendInvitationEmail(targetEmail, sphere.getName());
                 log.info("Invitation email sent successfully to {}", targetEmail);
+
+                // Log activity
+                activityLogService.logActivity(
+                        sphere,
+                        inviter.getUser(),
+                        ActivityType.INVITATION_SENT,
+                        String.format("%s %s sent invitation to %s",
+                                inviter.getUser().getFirstName(), inviter.getUser().getLastName(), targetEmail),
+                        "INVITATION",
+                        invitation.getId(),
+                        targetEmail
+                );
             } catch (Exception e) {
                 log.error("Error sending invitation email to {}: {}", targetEmail, e.getMessage(), e);
                 // Don't fail - invitation is saved
@@ -253,6 +291,18 @@ public class SphereService {
         sphere.setDescription(dto.description());
         sphere = sphereRepository.save(sphere);
 
+        // Log activity
+        activityLogService.logActivity(
+                sphere,
+                member.getUser(),
+                ActivityType.SPHERE_UPDATED,
+                String.format("%s %s updated sphere details",
+                        member.getUser().getFirstName(), member.getUser().getLastName()),
+                "SPHERE",
+                sphere.getId(),
+                sphere.getName()
+        );
+
         return mapToResponse(sphere, member.getRole());
     }
 
@@ -274,6 +324,18 @@ public class SphereService {
 
         log.info("Deleting sphere: {} with {} members and {} documents",
             sphereId, sphere.getMembers().size(), sphere.getDocuments().size());
+
+        // Log activity before deletion
+        activityLogService.logActivity(
+                sphere,
+                member.getUser(),
+                ActivityType.SPHERE_DELETED,
+                String.format("%s %s deleted the sphere",
+                        member.getUser().getFirstName(), member.getUser().getLastName()),
+                "SPHERE",
+                sphere.getId(),
+                sphere.getName()
+        );
 
         sphereRepository.delete(sphere);
         log.info("Sphere deleted successfully: {}", sphereId);
@@ -322,6 +384,8 @@ public class SphereService {
             log.info("Removing member with User ID {} (Email: {}) from sphere {}",
                     userId, memberToRemove.getUser().getEmail(), sphereId);
             
+            User removedUser = memberToRemove.getUser();
+
             // Remove from Sphere
             sphere.getMembers().remove(memberToRemove);
             
@@ -334,10 +398,82 @@ public class SphereService {
             // Explicit delete
             sphereMemberRepository.delete(memberToRemove);
             
+            // Log activity
+            activityLogService.logActivity(
+                    sphere,
+                    requester.getUser(),
+                    ActivityType.MEMBER_REMOVED,
+                    String.format("%s %s removed %s %s from the sphere",
+                            requester.getUser().getFirstName(), requester.getUser().getLastName(),
+                            removedUser.getFirstName(), removedUser.getLastName()),
+                    "MEMBER",
+                    removedUser.getId(),
+                    removedUser.getEmail()
+            );
+
             log.info("Member removed successfully");
         } catch (Exception e) {
             log.error("Error in removeMemberFromSphere: ", e);
             throw e;
         }
+    }
+
+    @Transactional
+    public void updateMemberRole(Long sphereId, Long userId, SphereRole newRole, String requesterEmail) {
+        log.info("Attempting to update role for user ID {} in sphere {} to {} by {}",
+                userId, sphereId, newRole, requesterEmail);
+
+        Sphere sphere = sphereRepository.findById(sphereId)
+                .orElseThrow(() -> new RuntimeException("Sphere not found"));
+
+        // Initialize the members collection
+        org.hibernate.Hibernate.initialize(sphere.getMembers());
+
+        SphereMember requester = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getEmail().equals(requesterEmail))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Access Denied: You are not a member of this sphere"));
+
+        // Only OWNER can change roles
+        if (requester.getRole() != SphereRole.OWNER) {
+            throw new RuntimeException("Only the Owner can change member roles");
+        }
+
+        SphereMember memberToUpdate = sphere.getMembers().stream()
+                .filter(m -> m.getUser().getId().equals(userId))
+                .findFirst()
+                .orElseThrow(() -> new RuntimeException("Member not found in this sphere"));
+
+        // Cannot change owner's role
+        if (memberToUpdate.getRole() == SphereRole.OWNER) {
+            throw new RuntimeException("Cannot change the owner's role");
+        }
+
+        // Cannot make someone else owner
+        if (newRole == SphereRole.OWNER) {
+            throw new RuntimeException("Cannot assign owner role to another member");
+        }
+
+        SphereRole oldRole = memberToUpdate.getRole();
+        memberToUpdate.setRole(newRole);
+        sphereMemberRepository.save(memberToUpdate);
+
+        // Log activity
+        User targetUser = memberToUpdate.getUser();
+        activityLogService.logActivity(
+                sphere,
+                requester.getUser(),
+                ActivityType.MEMBER_ROLE_CHANGED,
+                String.format("%s %s changed %s %s's role from %s to %s",
+                        requester.getUser().getFirstName(), requester.getUser().getLastName(),
+                        targetUser.getFirstName(), targetUser.getLastName(),
+                        oldRole.name(), newRole.name()),
+                "MEMBER",
+                targetUser.getId(),
+                targetUser.getEmail()
+        );
+
+        log.info("Member role updated successfully: user {} role changed from {} to {}",
+                userId, oldRole, newRole);
     }
 }

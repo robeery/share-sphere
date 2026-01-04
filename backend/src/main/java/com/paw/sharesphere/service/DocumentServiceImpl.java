@@ -3,8 +3,11 @@ package com.paw.sharesphere.service;
 import com.paw.sharesphere.dto.DocumentResponseDto;
 import com.paw.sharesphere.model.Document;
 import com.paw.sharesphere.model.Sphere;
+import com.paw.sharesphere.model.User;
+import com.paw.sharesphere.model.enums.ActivityType;
 import com.paw.sharesphere.repository.DocumentRepository;
 import com.paw.sharesphere.repository.SphereRepository;
+import com.paw.sharesphere.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -34,7 +37,9 @@ import java.util.stream.Collectors;
 public class DocumentServiceImpl implements DocumentService {
     private final DocumentRepository documentRepository;
     private final SphereRepository sphereRepository;
-    
+    private final UserRepository userRepository;
+    private final ActivityLogService activityLogService;
+
     @Nullable
     private final S3Client s3Client;
 
@@ -119,6 +124,22 @@ public class DocumentServiceImpl implements DocumentService {
 
         documentRepository.save(doc);
 
+        // Log activity
+        User uploader = userRepository.findByEmail(uploaderEmail)
+                .orElse(null);
+        if (uploader != null) {
+            activityLogService.logActivity(
+                    sphere,
+                    uploader,
+                    ActivityType.DOCUMENT_UPLOADED,
+                    String.format("%s %s uploaded %s",
+                            uploader.getFirstName(), uploader.getLastName(), file.getOriginalFilename()),
+                    "DOCUMENT",
+                    doc.getId(),
+                    file.getOriginalFilename()
+            );
+        }
+
         return mapToDto(doc);
     }
 
@@ -148,6 +169,22 @@ public class DocumentServiceImpl implements DocumentService {
                 .anyMatch(m -> m.getUser().getEmail().equalsIgnoreCase(requesterEmail));
         if (!member) {
             throw new RuntimeException("User is not a member of the sphere");
+        }
+
+        // Log activity
+        User downloader = userRepository.findByEmail(requesterEmail)
+                .orElse(null);
+        if (downloader != null) {
+            activityLogService.logActivity(
+                    doc.getSphere(),
+                    downloader,
+                    ActivityType.DOCUMENT_DOWNLOADED,
+                    String.format("%s %s downloaded %s",
+                            downloader.getFirstName(), downloader.getLastName(), doc.getFileName()),
+                    "DOCUMENT",
+                    doc.getId(),
+                    doc.getFileName()
+            );
         }
 
         if (s3Enabled) {
@@ -190,6 +227,9 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RuntimeException("User is not a member of the sphere");
         }
 
+        String fileName = doc.getFileName();
+        Sphere sphere = doc.getSphere();
+
         if (s3Enabled) {
             try {
                 DeleteObjectRequest delReq = DeleteObjectRequest.builder()
@@ -208,7 +248,24 @@ public class DocumentServiceImpl implements DocumentService {
                 throw new RuntimeException("Failed to delete local file: " + e.getMessage(), e);
             }
         }
+
         documentRepository.delete(doc);
+
+        // Log activity
+        User deleter = userRepository.findByEmail(requesterEmail)
+                .orElse(null);
+        if (deleter != null) {
+            activityLogService.logActivity(
+                    sphere,
+                    deleter,
+                    ActivityType.DOCUMENT_DELETED,
+                    String.format("%s %s deleted %s",
+                            deleter.getFirstName(), deleter.getLastName(), fileName),
+                    "DOCUMENT",
+                    documentId,
+                    fileName
+            );
+        }
     }
 
     private DocumentResponseDto mapToDto(Document doc) {

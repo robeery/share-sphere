@@ -43,10 +43,17 @@
 
       <!-- 7. Actions -->
       <div class="cell-actions">
-        <button class="action-btn"
+        <button class="action-btn download-btn"
                 *ngIf="item.type !== 'FOLDER' && item.type !== 'DIR'"
-                (click)="$event.stopPropagation()">
+                (click)="onDownloadClick($event, item)"
+                title="Download">
           <i class="bi bi-download"></i>
+        </button>
+        <button class="action-btn delete-btn"
+                *ngIf="showDeleteButton && item.type !== 'FOLDER' && item.type !== 'DIR'"
+                (click)="onDeleteClick($event, item)"
+                title="Delete">
+          <i class="bi bi-trash"></i>
         </button>
       </div>
 

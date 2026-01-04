@@ -32,7 +32,7 @@ export class MainLayoutComponent implements OnInit {
     { name: 'Projects' }
   ];
 
- 
+
   private router = inject(Router);
   private sphereService = inject(SphereService);
   private authService = inject(AuthService);
@@ -81,6 +81,7 @@ export class MainLayoutComponent implements OnInit {
     this.selectedSphere = null;
     this.router.navigate(['/dashboard']);
   }
+
 
   logout() {
     this.authService.logout();

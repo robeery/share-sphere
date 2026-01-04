@@ -12,4 +12,6 @@ public interface PermissionService {
 
     boolean canCreateContent(Long sphereId, String userEmail);
 
+    boolean isMember(Long sphereId, String userEmail);
+
 }

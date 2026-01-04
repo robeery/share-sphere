@@ -19,7 +19,10 @@ export interface FileSystemItem {
 })
 export class FileListComponent {
   @Input() items: FileSystemItem[] = [];
+  @Input() showDeleteButton: boolean = false;
   @Output() itemClick = new EventEmitter<FileSystemItem>();
+  @Output() downloadClick = new EventEmitter<FileSystemItem>();
+  @Output() deleteClick = new EventEmitter<FileSystemItem>();
 
   getIconClass(item: FileSystemItem): string {
     if (item.type === 'FOLDER' || item.type === 'DIR') {
@@ -46,6 +49,16 @@ export class FileListComponent {
 
   onItemClicked(item: FileSystemItem) {
     this.itemClick.emit(item);
+  }
+
+  onDownloadClick(event: Event, item: FileSystemItem) {
+    event.stopPropagation();
+    this.downloadClick.emit(item);
+  }
+
+  onDeleteClick(event: Event, item: FileSystemItem) {
+    event.stopPropagation();
+    this.deleteClick.emit(item);
   }
 
   formatFileSize(bytes?: number): string {

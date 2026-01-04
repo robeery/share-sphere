@@ -16,12 +16,14 @@
           ← Back to Dashboard
         </button>
         <div class="header-actions">
-          <button class="action-btn" (click)="editSphere()" title="Edit Sphere">
-            ✏️ Edit
-          </button>
-          <button class="action-btn danger" (click)="deleteSphere()" title="Delete Sphere">
-            🗑️ Delete
-          </button>
+          @if (sphere.role === 'OWNER' || sphere.role === 'ADMIN') {
+            <button class="action-btn" (click)="editSphere()" title="Edit Sphere">
+              ✏️ Edit
+            </button>
+            <button class="action-btn danger" (click)="deleteSphere()" title="Delete Sphere">
+              🗑️ Delete
+            </button>
+          }
         </div>
       </div>
 
@@ -116,6 +118,8 @@
           </div>
             <app-file-list
                 [items]="sphere.recentDocuments.slice(0, 5)"
+                (itemClick)="onDocumentClick($event)"
+                (downloadClick)="onDocumentClick($event)"
                 >
             </app-file-list>
         </div>
@@ -153,9 +157,11 @@
         <div class="members-content">
           <div class="section-header">
             <h2>All Members</h2>
-            <button class="primary-btn" (click)="goToAddMembers()">
-              ➕ Add Members
-            </button>
+            @if (sphere.role === 'OWNER' || sphere.role === 'ADMIN') {
+              <button class="primary-btn" (click)="goToAddMembers()">
+                ➕ Add Members
+              </button>
+            }
           </div>
 
           <div class="member-grid">
@@ -191,34 +197,20 @@
       <div class="documents-content">
         <div class="section-header">
           <h2>All Documents</h2>
-          <button class="primary-btn" (click)="uploadDocument()">
-            ⬆️ Upload Document
-          </button>
-        </div>
-
-        <div class="documents-list">
-          @for (doc of sphere.recentDocuments; track doc.id) {
-            <div class="document-item">
-              <div class="doc-info">
-                <div class="doc-name">{{ doc.name }}</div>
-                <div class="doc-meta">
-                  <span>{{ doc.type }}</span>
-                  <span>{{ formatFileSize(doc.size) }}</span>
-                  <span>Uploaded by {{ doc.uploadedBy }}</span>
-                  <span>{{ formatDate(doc.uploadedAt) }}</span>
-                </div>
-              </div>
-              <div class="doc-actions">
-                <button class="action-btn-small" (click)="downloadDocument(doc.id)" title="Download">
-                  ⬇️ Download
-                </button>
-                <button class="action-btn-small danger" (click)="deleteDocument(doc.id)" title="Delete">
-                  🗑️ Delete
-                </button>
-              </div>
-            </div>
+          @if (sphere.role !== 'VIEWER') {
+            <button class="primary-btn" (click)="uploadDocument()">
+              ⬆️ Upload Document
+            </button>
           }
         </div>
+
+        <app-file-list
+          [items]="sphere.recentDocuments"
+          [showDeleteButton]="sphere.role === 'OWNER' || sphere.role === 'ADMIN'"
+          (itemClick)="onDocumentClick($event)"
+          (downloadClick)="onDocumentClick($event)"
+          (deleteClick)="onDocumentDeleteClick($event)">
+        </app-file-list>
 
       </div>
     }
