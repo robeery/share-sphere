@@ -227,7 +227,7 @@
 
         <app-file-list
           [items]="combinedItems"
-          [showDeleteButton]="sphere.role === 'OWNER' || sphere.role === 'ADMIN'"
+          [showDeleteButton]="sphere.role === 'OWNER' || sphere.role === 'ADMIN' || sphere.role === 'EDITOR'"
           (itemClick)="onDocumentClick($event)"
           (downloadClick)="onDocumentClick($event)"
           (deleteClick)="onDocumentDeleteClick($event)">

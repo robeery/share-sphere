@@ -34,6 +34,9 @@ public class Folder {
     @OneToMany(mappedBy = "parent", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<Folder> children = new HashSet<>();
 
+    @OneToMany(mappedBy = "folder", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<Document> documents = new HashSet<>();
+
     @Column(name = "created_by", nullable = false)
     private String createdBy;
 

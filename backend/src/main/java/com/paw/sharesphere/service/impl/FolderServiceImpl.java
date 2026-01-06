@@ -91,4 +91,23 @@ public class FolderServiceImpl implements FolderService {
                 ))
                 .collect(Collectors.toList());
     }
+
+    @Override
+    @Transactional
+    public void deleteFolder(Long sphereId, Long folderId, String requesterEmail) {
+        // Verify folder exists and belongs to the sphere
+        Folder folder = folderRepository.findByIdAndSphereId(folderId, sphereId)
+                .orElseThrow(() -> new RuntimeException("Folder not found in this sphere"));
+
+        // Check if user is a member of the sphere
+        Sphere sphere = folder.getSphere();
+        boolean member = sphere.getMembers().stream()
+                .anyMatch(m -> m.getUser().getEmail().equalsIgnoreCase(requesterEmail));
+        if (!member) {
+            throw new RuntimeException("User is not a member of the sphere");
+        }
+
+        // Delete the folder (cascade will handle subfolders and documents)
+        folderRepository.delete(folder);
+    }
 }

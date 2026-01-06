@@ -41,4 +41,8 @@ export class FolderService {
       { params }
     );
   }
+
+  deleteFolder(sphereId: number, folderId: number): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${sphereId}/folders/${folderId}`);
+  }
 }

@@ -8,6 +8,7 @@ import org.springframework.core.io.Resource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -68,6 +69,7 @@ public class DocumentController {
     // --- Ticket #38: Delete File ---
     // DELETE /api/spheres/{sphereId}/documents/{documentId}
     @DeleteMapping("/{documentId}")
+    @PreAuthorize("@permissionService.canDeleteContent(#sphereId, authentication.name)")
     public ResponseEntity<Void> deleteDocument(
             @PathVariable Long sphereId,
             @PathVariable Long documentId,

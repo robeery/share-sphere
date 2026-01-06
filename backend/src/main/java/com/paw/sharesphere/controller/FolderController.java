@@ -42,4 +42,15 @@ public class FolderController {
         List<FolderResponseDto> folders = folderService.getFolders(sphereId, parentId);
         return ResponseEntity.ok(folders);
     }
+
+    @DeleteMapping("/{folderId}")
+    @PreAuthorize("@permissionService.canDeleteContent(#sphereId, authentication.name)")
+    public ResponseEntity<Void> deleteFolder(
+            @PathVariable Long sphereId,
+            @PathVariable Long folderId,
+            Authentication authentication
+    ) {
+        folderService.deleteFolder(sphereId, folderId, authentication.getName());
+        return ResponseEntity.noContent().build();
+    }
 }

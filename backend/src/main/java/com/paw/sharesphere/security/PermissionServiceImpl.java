@@ -47,6 +47,12 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     @Override
+    public boolean canDeleteContent(Long sphereId, String userEmail) {
+        // Allow Owner, Admin and Editor to delete content (folders, documents)
+        return hasRoleInSphere(sphereId, userEmail, SphereRole.OWNER, SphereRole.ADMIN, SphereRole.EDITOR);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public boolean isMember(Long sphereId, String userEmail) {
         // Check if user is a member with any role

@@ -415,10 +415,33 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     this.loadFolders();
   }
 
-  onDocumentDeleteClick(document: any): void {
-    // When user clicks delete button on a document
-    if (document && document.id) {
-      this.deleteDocument(document.id);
+  onDocumentDeleteClick(item: any): void {
+    // When user clicks delete button - check if it's a folder or document
+    if (item && item.id) {
+      if (item.type === 'FOLDER') {
+        this.deleteFolder(item.id);
+      } else {
+        this.deleteDocument(item.id);
+      }
+    }
+  }
+
+  deleteFolder(folderId: number): void {
+    if (!this.sphereId) return;
+
+    if (confirm('Are you sure you want to delete this folder? All contents (subfolders and files) will be permanently deleted.')) {
+      this.folderService.deleteFolder(this.sphereId, folderId).subscribe({
+        next: () => {
+          console.log('Folder deleted successfully');
+          alert('Folder deleted successfully!');
+          this.loadFolders();
+        },
+        error: (error) => {
+          console.error('Error deleting folder:', error);
+          const errorMessage = error.error?.message || error.message || 'Error deleting folder';
+          alert(errorMessage);
+        }
+      });
     }
   }
 }

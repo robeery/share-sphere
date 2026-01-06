@@ -50,9 +50,9 @@
           <i class="bi bi-download"></i>
         </button>
         <button class="action-btn delete-btn"
-                *ngIf="showDeleteButton && item.type !== 'FOLDER' && item.type !== 'DIR'"
+                *ngIf="showDeleteButton"
                 (click)="onDeleteClick($event, item)"
-                title="Delete">
+                [title]="item.type === 'FOLDER' || item.type === 'DIR' ? 'Delete Folder' : 'Delete File'">
           <i class="bi bi-trash"></i>
         </button>
       </div>

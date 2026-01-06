@@ -11,4 +11,6 @@ public interface FolderService {
 
     List<FolderResponseDto> getFolders(Long sphereId, Long parentId);
 
+    void deleteFolder(Long sphereId, Long folderId, String requesterEmail);
+
 }
