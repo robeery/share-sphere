@@ -13,14 +13,11 @@ export const routes: Routes = [
   {
     path: 'login',
     component: LoginComponent,
-    // canActivate: [publicGuard]
   },
   {
     path: 'register',
     component: RegisterComponent,
-    // canActivate: [publicGuard]
   },
-
   {
     path: '',
     component: MainLayoutComponent,
@@ -51,6 +48,6 @@ export const routes: Routes = [
   },
   {
     path: '**',
-    redirectTo: 'login'
+    redirectTo: 'dashboard'
   }
 ];

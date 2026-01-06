@@ -69,7 +69,7 @@ export class TokenStorageService {
 
       return token;
     } catch (error) {
-      console.error(' Error getting token:', error);
+      console.error('Error getting token:', error);
       return null;
     }
   }

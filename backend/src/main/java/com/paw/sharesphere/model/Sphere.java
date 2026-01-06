@@ -40,6 +40,11 @@ public class Sphere {
     @EqualsAndHashCode.Exclude
     private Set<SphereInvitation> invitations = new HashSet<>();
 
+    @OneToMany(mappedBy = "sphere", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<ActivityLog> activityLogs = new HashSet<>();
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {
