@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SphereService, SphereDetail } from '../../services/sphere.service';
 import { DocumentService } from '../../services/document.service';
+import { FolderService, FolderResponse } from '../../services/folder.service';
 import { Subscription } from 'rxjs';
 import { FileListComponent } from '../../components/file-list/file-list';
 
@@ -17,6 +18,12 @@ import { FileListComponent } from '../../components/file-list/file-list';
 export class SphereDetailComponent implements OnInit, OnDestroy {
   sphereId?: number;
   sphere?: SphereDetail;
+  folders: FolderResponse[] = [];
+  documents: any[] = [];
+  combinedItems: any[] = [];
+  recentItems: any[] = [];
+  currentFolderId: number | null = null;
+  breadcrumbs: { id: number | null; name: string }[] = [{ id: null, name: 'Root' }];
   isLoading = true;
   activeTab: 'overview' | 'members' | 'documents' = 'overview';
   private routeSubscription?: Subscription;
@@ -27,6 +34,7 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     private router: Router,
     private sphereService: SphereService,
     private documentService: DocumentService,
+    private folderService: FolderService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -60,8 +68,9 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
         console.log('[SphereDetail] =====================================================');
 
         this.sphere = sphere;
-        this.isLoading = false;
-        this.cdr.detectChanges();
+
+        // Load folders
+        this.loadFolders();
 
         console.log('[SphereDetail] UI updated - now displaying', this.sphere.members?.length, 'members');
       },
@@ -72,6 +81,62 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
         alert('Error loading sphere details');
       }
     });
+  }
+
+  loadFolders(): void {
+    if (!this.sphereId) return;
+
+    // Load both folders and documents for current folder
+    this.folderService.getFolders(this.sphereId, this.currentFolderId).subscribe({
+      next: (folders) => {
+        this.folders = folders;
+        this.loadDocuments();
+      },
+      error: (error) => {
+        console.error('Error loading folders:', error);
+        this.loadDocuments();
+      }
+    });
+  }
+
+  loadDocuments(): void {
+    if (!this.sphereId) return;
+
+    this.documentService.listDocuments(this.sphereId, this.currentFolderId).subscribe({
+      next: (documents) => {
+        this.documents = documents;
+        this.combineFoldersAndDocuments();
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading documents:', error);
+        this.documents = [];
+        this.combineFoldersAndDocuments();
+        this.isLoading = false;
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  combineFoldersAndDocuments(): void {
+    // Convert folders to file list format
+    const folderItems = this.folders.map(folder => ({
+      id: folder.id,
+      name: folder.name,
+      type: 'FOLDER',
+      size: null,
+      uploadedBy: folder.createdBy,
+      uploadedAt: folder.createdAt
+    }));
+
+    // Combine folders and documents from current folder
+    this.combinedItems = [...folderItems, ...this.documents];
+
+    // For overview tab - combine root folders with recent documents
+    if (this.currentFolderId === null && this.sphere) {
+      this.recentItems = [...folderItems, ...this.documents].slice(0, 5);
+    }
   }
 
   setActiveTab(tab: 'overview' | 'members' | 'documents'): void {
@@ -218,12 +283,12 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
       const file = e.target.files[0];
       if (!file) return;
 
-      this.documentService.uploadDocument(this.sphereId!, file).subscribe({
+      this.documentService.uploadDocument(this.sphereId!, file, this.currentFolderId).subscribe({
         next: (document) => {
           console.log('Document uploaded successfully:', document);
           alert('Document uploaded successfully!');
-          // Reload sphere details to show new document
-          this.loadSphereDetails();
+          // Reload current folder contents
+          this.loadFolders();
         },
         error: (error) => {
           console.error('Error uploading document:', error);
@@ -232,6 +297,30 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
       });
     };
     input.click();
+  }
+
+  createFolder(): void {
+    if (!this.sphereId) return;
+
+    const folderName = prompt('Enter folder name:');
+    if (!folderName || folderName.trim() === '') return;
+
+    this.folderService.createFolder(this.sphereId, {
+      name: folderName.trim(),
+      parentFolderId: this.currentFolderId
+    }).subscribe({
+      next: (folder) => {
+        console.log('Folder created successfully:', folder);
+        alert('Folder created successfully!');
+        // Reload current folder contents
+        this.loadFolders();
+      },
+      error: (error) => {
+        console.error('Error creating folder:', error);
+        const errorMessage = error.error?.message || error.message || 'Error creating folder';
+        alert(errorMessage);
+      }
+    });
   }
 
   editSphere(): void {
@@ -296,10 +385,34 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   }
 
   onDocumentClick(document: any): void {
-    // When user clicks a document in the file list, download it
-    if (document && document.id) {
+    // Check if it's a folder or document
+    if (document.type === 'FOLDER') {
+      this.navigateToFolder(document);
+    } else if (document && document.id) {
       this.downloadDocument(document.id);
     }
+  }
+
+  navigateToFolder(folder: any): void {
+    this.currentFolderId = folder.id;
+    // Add to breadcrumbs if not already there
+    const existingIndex = this.breadcrumbs.findIndex(b => b.id === folder.id);
+    if (existingIndex === -1) {
+      this.breadcrumbs.push({ id: folder.id, name: folder.name });
+    } else {
+      // Navigate back to an existing breadcrumb - truncate after it
+      this.breadcrumbs = this.breadcrumbs.slice(0, existingIndex + 1);
+    }
+    this.loadFolders();
+  }
+
+  navigateToBreadcrumb(breadcrumb: { id: number | null; name: string }): void {
+    this.currentFolderId = breadcrumb.id;
+    const index = this.breadcrumbs.findIndex(b => b.id === breadcrumb.id);
+    if (index !== -1) {
+      this.breadcrumbs = this.breadcrumbs.slice(0, index + 1);
+    }
+    this.loadFolders();
   }
 
   onDocumentDeleteClick(document: any): void {

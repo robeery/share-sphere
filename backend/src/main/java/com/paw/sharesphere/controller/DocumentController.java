@@ -27,10 +27,11 @@ public class DocumentController {
     public ResponseEntity<DocumentResponseDto> uploadDocument(
             @PathVariable Long sphereId,
             @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "folderId", required = false) Long folderId,
             Authentication authentication
     ) {
         String email = authentication.getName();
-        return ResponseEntity.ok(documentService.uploadDocumentToSphere(sphereId, file, email));
+        return ResponseEntity.ok(documentService.uploadDocumentToSphere(sphereId, file, folderId, email));
     }
 
     // --- Ticket #37: List Files ---
@@ -38,10 +39,11 @@ public class DocumentController {
     @GetMapping
     public ResponseEntity<List<DocumentResponseDto>> listDocuments(
             @PathVariable Long sphereId,
+            @RequestParam(value = "folderId", required = false) Long folderId,
             Authentication authentication
     ) {
         String email = authentication.getName();
-        return ResponseEntity.ok(documentService.listDocuments(sphereId, email));
+        return ResponseEntity.ok(documentService.listDocuments(sphereId, folderId, email));
     }
 
     // --- Ticket #36: Download File ---

@@ -2,10 +2,12 @@ package com.paw.sharesphere.service;
 
 import com.paw.sharesphere.dto.DocumentResponseDto;
 import com.paw.sharesphere.model.Document;
+import com.paw.sharesphere.model.Folder;
 import com.paw.sharesphere.model.Sphere;
 import com.paw.sharesphere.model.User;
 import com.paw.sharesphere.model.enums.ActivityType;
 import com.paw.sharesphere.repository.DocumentRepository;
+import com.paw.sharesphere.repository.FolderRepository;
 import com.paw.sharesphere.repository.SphereRepository;
 import com.paw.sharesphere.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +40,7 @@ public class DocumentServiceImpl implements DocumentService {
     private final DocumentRepository documentRepository;
     private final SphereRepository sphereRepository;
     private final UserRepository userRepository;
+    private final FolderRepository folderRepository;
     private final ActivityLogService activityLogService;
 
     @Nullable
@@ -72,7 +75,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     @Transactional
-    public DocumentResponseDto uploadDocumentToSphere(Long sphereId, MultipartFile file, String uploaderEmail) {
+    public DocumentResponseDto uploadDocumentToSphere(Long sphereId, MultipartFile file, Long folderId, String uploaderEmail) {
         Sphere sphere = sphereRepository.findById(sphereId)
                 .orElseThrow(() -> new RuntimeException("Sphere not found"));
 
@@ -81,6 +84,13 @@ public class DocumentServiceImpl implements DocumentService {
                 .anyMatch(m -> m.getUser().getEmail().equalsIgnoreCase(uploaderEmail));
         if (!member) {
             throw new RuntimeException("User is not a member of the sphere");
+        }
+
+        // Validate folder if provided
+        Folder folder = null;
+        if (folderId != null) {
+            folder = folderRepository.findByIdAndSphereId(folderId, sphereId)
+                    .orElseThrow(() -> new RuntimeException("Folder not found in this sphere"));
         }
 
         // generate s3 key / storage path
@@ -121,6 +131,7 @@ public class DocumentServiceImpl implements DocumentService {
         doc.setSize(file.getSize());
         doc.setS3Key(s3Key);
         doc.setSphere(sphere);
+        doc.setFolder(folder);
 
         documentRepository.save(doc);
 
@@ -145,7 +156,7 @@ public class DocumentServiceImpl implements DocumentService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<DocumentResponseDto> listDocuments(Long sphereId, String requesterEmail) {
+    public List<DocumentResponseDto> listDocuments(Long sphereId, Long folderId, String requesterEmail) {
         // check membership/permissions
         Sphere sphere = sphereRepository.findById(sphereId)
                 .orElseThrow(() -> new RuntimeException("Sphere not found"));
@@ -155,7 +166,14 @@ public class DocumentServiceImpl implements DocumentService {
             throw new RuntimeException("User is not a member of the sphere");
         }
 
-        List<Document> docs = documentRepository.findAllBySphereId(sphereId);
+        List<Document> docs;
+        if (folderId == null) {
+            // Get documents in root (no folder)
+            docs = documentRepository.findBySphereIdAndFolderIsNull(sphereId);
+        } else {
+            // Get documents in specific folder
+            docs = documentRepository.findBySphereIdAndFolderId(sphereId, folderId);
+        }
         return docs.stream().map(this::mapToDto).collect(Collectors.toList());
     }
 

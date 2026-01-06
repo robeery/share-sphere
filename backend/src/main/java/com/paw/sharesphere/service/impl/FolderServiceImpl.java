@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -64,5 +66,29 @@ public class FolderServiceImpl implements FolderService {
                 folder.getCreatedBy(),
                 folder.getCreatedAt()
         );
+    }
+
+    @Override
+    public List<FolderResponseDto> getFolders(Long sphereId, Long parentId) {
+        List<Folder> folders;
+
+        if (parentId == null) {
+            // Get root folders (folders without parent)
+            folders = folderRepository.findBySphereIdAndParentIsNull(sphereId);
+        } else {
+            // Get subfolders of the specified parent
+            folders = folderRepository.findBySphereIdAndParentId(sphereId, parentId);
+        }
+
+        return folders.stream()
+                .map(folder -> new FolderResponseDto(
+                        folder.getId(),
+                        folder.getName(),
+                        folder.getParent() != null ? folder.getParent().getId() : null,
+                        folder.getSphere().getId(),
+                        folder.getCreatedBy(),
+                        folder.getCreatedAt()
+                ))
+                .collect(Collectors.toList());
     }
 }

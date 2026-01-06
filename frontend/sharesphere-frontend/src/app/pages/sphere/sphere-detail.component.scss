@@ -261,6 +261,11 @@
   h2 {
     margin: 0;
   }
+
+  .action-buttons {
+    display: flex;
+    gap: 12px;
+  }
 }
 
 .view-all-btn {
@@ -519,6 +524,43 @@
   padding: 24px;
   border-radius: 12px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+// Breadcrumb Navigation
+.breadcrumb-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  margin-bottom: 16px;
+  font-size: 14px;
+
+  .breadcrumb-link {
+    background: none;
+    border: none;
+    color: #4CAF50;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.2s;
+
+    &:hover {
+      background: #f5f5f5;
+      text-decoration: underline;
+    }
+  }
+
+  .breadcrumb-separator {
+    color: #999;
+    margin: 0 4px;
+  }
+
+  .breadcrumb-current {
+    color: #333;
+    font-weight: 500;
+    padding: 4px 8px;
+  }
 }
 
 .document-table {

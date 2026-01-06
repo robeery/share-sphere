@@ -111,13 +111,13 @@
         <!-- Recent Documents -->
         <div class="recent-section">
           <div class="section-header">
-            <h2>Recent Documents</h2>
+            <h2>Recent Files & Folders</h2>
             <button class="view-all-btn" (click)="setActiveTab('documents')">
               View All →
             </button>
           </div>
             <app-file-list
-                [items]="sphere.recentDocuments.slice(0, 5)"
+                [items]="recentItems"
                 (itemClick)="onDocumentClick($event)"
                 (downloadClick)="onDocumentClick($event)"
                 >
@@ -198,14 +198,35 @@
         <div class="section-header">
           <h2>All Documents</h2>
           @if (sphere.role !== 'VIEWER') {
-            <button class="primary-btn" (click)="uploadDocument()">
-              ⬆️ Upload Document
-            </button>
+            <div class="action-buttons">
+              <button class="primary-btn" (click)="createFolder()">
+                <i class="bi bi-folder-plus"></i> Create Folder
+              </button>
+              <button class="primary-btn" (click)="uploadDocument()">
+                <i class="bi bi-upload"></i> Upload Document
+              </button>
+            </div>
+          }
+        </div>
+
+        <!-- Breadcrumb Navigation -->
+        <div class="breadcrumb-nav">
+          @for (breadcrumb of breadcrumbs; track breadcrumb.id; let isLast = $last) {
+            <span>
+              @if (!isLast) {
+                <button class="breadcrumb-link" (click)="navigateToBreadcrumb(breadcrumb)">
+                  {{ breadcrumb.name }}
+                </button>
+                <span class="breadcrumb-separator">/</span>
+              } @else {
+                <span class="breadcrumb-current">{{ breadcrumb.name }}</span>
+              }
+            </span>
           }
         </div>
 
         <app-file-list
-          [items]="sphere.recentDocuments"
+          [items]="combinedItems"
           [showDeleteButton]="sphere.role === 'OWNER' || sphere.role === 'ADMIN'"
           (itemClick)="onDocumentClick($event)"
           (downloadClick)="onDocumentClick($event)"

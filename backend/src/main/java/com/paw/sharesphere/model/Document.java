@@ -27,6 +27,10 @@ public class Document {
     @JoinColumn(name = "sphere_id")
     private Sphere sphere;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "folder_id")
+    private Folder folder;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 

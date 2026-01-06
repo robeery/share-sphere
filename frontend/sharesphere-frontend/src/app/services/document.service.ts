@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Document {
@@ -20,15 +20,22 @@ export class DocumentService {
   private apiUrl = 'http://localhost:8080/api/spheres';
 
   // Upload document to sphere
-  uploadDocument(sphereId: number, file: File): Observable<Document> {
+  uploadDocument(sphereId: number, file: File, folderId?: number | null): Observable<Document> {
     const formData = new FormData();
     formData.append('file', file);
+    if (folderId !== null && folderId !== undefined) {
+      formData.append('folderId', folderId.toString());
+    }
     return this.http.post<Document>(`${this.apiUrl}/${sphereId}/documents`, formData);
   }
 
-  // List all documents in a sphere
-  listDocuments(sphereId: number): Observable<Document[]> {
-    return this.http.get<Document[]>(`${this.apiUrl}/${sphereId}/documents`);
+  // List all documents in a sphere (optionally filtered by folder)
+  listDocuments(sphereId: number, folderId?: number | null): Observable<Document[]> {
+    let params = new HttpParams();
+    if (folderId !== null && folderId !== undefined) {
+      params = params.set('folderId', folderId.toString());
+    }
+    return this.http.get<Document[]>(`${this.apiUrl}/${sphereId}/documents`, { params });
   }
 
   // Download document

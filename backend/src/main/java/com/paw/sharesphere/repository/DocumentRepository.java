@@ -10,5 +10,7 @@ import java.util.Optional;
 @Repository
 public interface DocumentRepository extends JpaRepository<Document, Long> {
     List<Document> findAllBySphereId(Long sphereId);
+    List<Document> findBySphereIdAndFolderId(Long sphereId, Long folderId);
+    List<Document> findBySphereIdAndFolderIsNull(Long sphereId);
     Optional<Document> findByIdAndSphereId(Long id, Long sphereId);
 }

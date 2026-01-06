@@ -12,8 +12,8 @@ public interface DocumentService {
     void deleteDocument(String key);
 
     // sphere-scoped operations
-    DocumentResponseDto uploadDocumentToSphere(Long sphereId, MultipartFile file, String uploaderEmail);
-    List<DocumentResponseDto> listDocuments(Long sphereId, String requesterEmail);
+    DocumentResponseDto uploadDocumentToSphere(Long sphereId, MultipartFile file, Long folderId, String uploaderEmail);
+    List<DocumentResponseDto> listDocuments(Long sphereId, Long folderId, String requesterEmail);
     byte[] downloadDocumentFromSphere(Long sphereId, Long documentId, String requesterEmail);
     void deleteDocumentFromSphere(Long sphereId, Long documentId, String requesterEmail);
 }
