@@ -16,7 +16,7 @@
           ← Back to Dashboard
         </button>
         <div class="header-actions">
-          @if (sphere.role === 'OWNER' || sphere.role === 'ADMIN') {
+          @if (canManageSphere) {
             <button class="action-btn" (click)="editSphere()" title="Edit Sphere">
               ✏️ Edit
             </button>
@@ -157,7 +157,7 @@
         <div class="members-content">
           <div class="section-header">
             <h2>All Members</h2>
-            @if (sphere.role === 'OWNER' || sphere.role === 'ADMIN') {
+            @if (canManageSphere) {
               <button class="primary-btn" (click)="goToAddMembers()">
                 ➕ Add Members
               </button>
@@ -180,7 +180,7 @@
                   <div class="member-email">{{ member.email }}</div>
                   <div class="member-joined">Joined {{ formatDate(member.joinedAt) }}</div>
                 </div>
-                @if ((sphere.role === 'OWNER' || sphere.role === 'ADMIN') && member.role !== 'OWNER') {
+                @if (canManageSphere && member.role !== 'OWNER') {
                   <div class="member-card-footer">
                     <button class="remove-btn-small" (click)="removeMember(member.id)">
                       Remove
@@ -198,7 +198,7 @@
       <div class="documents-content">
         <div class="section-header">
           <h2>All Documents</h2>
-          @if (sphere.role !== 'VIEWER') {
+          @if (canEditContent) {
             <div class="action-buttons">
               <button class="primary-btn" (click)="createFolder()">
                 <i class="bi bi-folder-plus"></i> Create Folder
@@ -228,7 +228,7 @@
 
         <app-file-list
           [items]="combinedItems"
-          [showDeleteButton]="sphere.role === 'OWNER' || sphere.role === 'ADMIN' || sphere.role === 'EDITOR'"
+          [showDeleteButton]="canEditContent"
           (itemClick)="onDocumentClick($event)"
           (downloadClick)="onDocumentClick($event)"
           (deleteClick)="onDocumentDeleteClick($event)">

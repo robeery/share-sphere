@@ -63,22 +63,22 @@ public class User implements UserDetails {
 
     @Override
     public boolean isAccountNonExpired() {
-        return true; // Contul nu expira
+        return true;  
     }
 
     @Override
     public boolean isAccountNonLocked() {
-        return true; // Contul nu se blocheaza
+        return true;
     }
 
     @Override
     public boolean isCredentialsNonExpired() {
-        return true; // Credențialele nu expira
+        return true;
     }
 
     @Override
     public boolean isEnabled() {
-        return true; // Contul este activ
+        return true;
     }
 
 }

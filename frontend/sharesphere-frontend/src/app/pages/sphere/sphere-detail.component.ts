@@ -173,9 +173,11 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
   getRoleBadgeClass(role: string): string {
     switch (role) {
-      case 'ADMIN':
+      case 'OWNER':
         return 'badge-admin';
-      case 'MEMBER':
+      case 'ADMIN':
+        return 'badge-admin';  
+      case 'EDITOR':
         return 'badge-member';
       case 'VIEWER':
         return 'badge-viewer';
@@ -186,6 +188,18 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
   getInitials(firstName: string, lastName: string): string {
     return `${firstName.charAt(0)}${lastName.charAt(0)}`;
+  }
+
+  get canEditContent(): boolean {
+    if (!this.sphere) return false;
+    const role = this.sphere.role;
+    return role === 'OWNER' || role === "ADMIN" || role === 'EDITOR';
+  }
+
+  get canManageSphere(): boolean {
+    if (!this.sphere) return false;
+    const role = this.sphere.role;
+    return role === 'OWNER' || role === "ADMIN";
   }
 
   trackByMemberId(index: number, member: any): number {
