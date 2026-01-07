@@ -4,8 +4,10 @@ import com.paw.sharesphere.dto.FolderDto;
 import com.paw.sharesphere.dto.FolderResponseDto;
 import com.paw.sharesphere.model.Folder;
 import com.paw.sharesphere.model.Sphere;
+import com.paw.sharesphere.model.User;
 import com.paw.sharesphere.repository.FolderRepository;
 import com.paw.sharesphere.repository.SphereRepository;
+import com.paw.sharesphere.repository.UserRepository;
 import com.paw.sharesphere.service.FolderService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -21,6 +23,7 @@ public class FolderServiceImpl implements FolderService {
 
     private final FolderRepository folderRepository;
     private final SphereRepository sphereRepository;
+    private final UserRepository userRepository;
 
     @Override
     @Transactional
@@ -48,11 +51,18 @@ public class FolderServiceImpl implements FolderService {
             throw new RuntimeException("A folder with this name already exists in the target location");
         }
 
+        // Get creator details
+        User creator = userRepository.findByEmail(creatorEmail)
+                .orElse(null);
+        String creatorName = creator != null
+                ? creator.getFirstName() + " " + creator.getLastName()
+                : creatorEmail;
+
         Folder folder = Folder.builder()
                 .name(dto.name())
                 .sphere(sphere)
                 .parent(parent)
-                .createdBy(creatorEmail)
+                .createdBy(creatorName)
                 .createdAt(LocalDateTime.now())
                 .build();
 

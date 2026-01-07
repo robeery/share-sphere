@@ -4,8 +4,10 @@ import com.paw.sharesphere.dto.FolderDto;
 import com.paw.sharesphere.dto.FolderResponseDto;
 import com.paw.sharesphere.model.Folder;
 import com.paw.sharesphere.model.Sphere;
+import com.paw.sharesphere.model.User;
 import com.paw.sharesphere.repository.FolderRepository;
 import com.paw.sharesphere.repository.SphereRepository;
+import com.paw.sharesphere.repository.UserRepository;
 import com.paw.sharesphere.service.impl.FolderServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,19 +18,28 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 class FolderServiceImplTest {
 
     private FolderRepository folderRepository;
     private SphereRepository sphereRepository;
+    private UserRepository userRepository;
     private FolderServiceImpl folderService;
 
     @BeforeEach
     void setUp() {
         folderRepository = Mockito.mock(FolderRepository.class);
         sphereRepository = Mockito.mock(SphereRepository.class);
-        folderService = new FolderServiceImpl(folderRepository, sphereRepository);
+        userRepository = Mockito.mock(UserRepository.class);
+        folderService = new FolderServiceImpl(folderRepository, sphereRepository, userRepository);
+
+        // Mock user repository to return a default user
+        User mockUser = new User();
+        mockUser.setFirstName("John");
+        mockUser.setLastName("Doe");
+        when(userRepository.findByEmail(anyString())).thenReturn(Optional.of(mockUser));
     }
 
     @Test
@@ -43,7 +54,7 @@ class FolderServiceImplTest {
         f.setId(10L);
         f.setName("root");
         f.setSphere(sphere);
-        f.setCreatedBy("user@example.com");
+        f.setCreatedBy("John Doe");
         f.setCreatedAt(LocalDateTime.now());
 
         when(folderRepository.save(org.mockito.Mockito.any(Folder.class))).thenReturn(f);
@@ -55,6 +66,7 @@ class FolderServiceImplTest {
         assertEquals("root", res.name());
         assertNull(res.parentId());
         assertEquals(1L, res.sphereId());
+        assertEquals("John Doe", res.createdBy());
     }
 
     @Test

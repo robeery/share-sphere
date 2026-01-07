@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { SphereService, SphereDetail } from '../../services/sphere.service';
 import { DocumentService } from '../../services/document.service';
@@ -10,18 +11,19 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 interface ToastState {
   visible: boolean;
-  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR';
+  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR' | 'CREATE_FOLDER';
   title: string;
   message?: string;
   progress?: number;
   fileName?: string;
   itemToDelete?: {id: number, type: 'FILE' | 'FOLDER'};
+  inputValue?: string;
 }
 
 @Component({
   selector: 'app-sphere-detail',
   standalone: true,
-  imports: [CommonModule, FileListComponent],
+  imports: [CommonModule, FormsModule, FileListComponent],
   templateUrl: './sphere-detail.component.html',
   styleUrl: './sphere-detail.component.scss'
 })
@@ -383,25 +385,40 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   createFolder(): void {
     if (!this.sphereId) return;
 
-    const folderName = prompt('Enter folder name:');
-    if (!folderName || folderName.trim() === '') return;
+    this.toast = {
+      visible: true,
+      type: 'CREATE_FOLDER',
+      title: 'Create New Folder',
+      message: 'Enter a name for the new folder',
+      inputValue: ''
+    };
+  }
+
+  confirmCreateFolder(): void {
+    if (!this.sphereId || !this.toast.inputValue || this.toast.inputValue.trim() === '') return;
+
+    const folderName = this.toast.inputValue.trim();
+    this.toast.visible = false;
 
     this.folderService.createFolder(this.sphereId, {
-      name: folderName.trim(),
+      name: folderName,
       parentFolderId: this.currentFolderId
     }).subscribe({
-      next: (folder) => {
-        console.log('Folder created successfully:', folder);
-        alert('Folder created successfully!');
-        // Reload current folder contents
+      next: () => {
+        this.showToast('SUCCESS', 'Folder created successfully!');
         this.loadFolders();
       },
       error: (error) => {
         console.error('Error creating folder:', error);
         const errorMessage = error.error?.message || error.message || 'Error creating folder';
-        alert(errorMessage);
+        this.showToast('ERROR', errorMessage);
       }
     });
+  }
+
+  cancelCreateFolder(): void {
+    this.toast.visible = false;
+    this.toast.inputValue = '';
   }
 
   editSphere(): void {

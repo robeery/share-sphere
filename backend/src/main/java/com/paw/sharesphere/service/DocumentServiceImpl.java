@@ -125,6 +125,13 @@ public class DocumentServiceImpl implements DocumentService {
             }
         }
 
+        // Get uploader details
+        User uploader = userRepository.findByEmail(uploaderEmail)
+                .orElse(null);
+        String uploaderName = uploader != null
+                ? uploader.getFirstName() + " " + uploader.getLastName()
+                : uploaderEmail;
+
         Document doc = new Document();
         doc.setFileName(file.getOriginalFilename());
         doc.setFileType(file.getContentType());
@@ -132,20 +139,17 @@ public class DocumentServiceImpl implements DocumentService {
         doc.setS3Key(s3Key);
         doc.setSphere(sphere);
         doc.setFolder(folder);
-        doc.setUploadedBy(uploaderEmail);
+        doc.setUploadedBy(uploaderName);
 
         documentRepository.save(doc);
 
         // Log activity
-        User uploader = userRepository.findByEmail(uploaderEmail)
-                .orElse(null);
         if (uploader != null) {
             activityLogService.logActivity(
                     sphere,
                     uploader,
                     ActivityType.DOCUMENT_UPLOADED,
-                    String.format("%s %s uploaded %s",
-                            uploader.getFirstName(), uploader.getLastName(), file.getOriginalFilename()),
+                    String.format("%s uploaded %s", uploaderName, file.getOriginalFilename()),
                     "DOCUMENT",
                     doc.getId(),
                     file.getOriginalFilename()

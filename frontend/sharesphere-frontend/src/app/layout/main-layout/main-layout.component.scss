@@ -144,12 +144,12 @@ $bg-page: #f4f5f7;
   width: 100%;
   margin-top: 0;
   padding: 10px 16px;
-  background-color: #de350b; 
-  color: white; 
+  background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+  color: white;
   border: none;
-  border-radius: 4px;
+  border-radius: 6px;
   font-weight: 600;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 6px rgba(238, 90, 111, 0.25);
 
   cursor: pointer;
   display: flex;
@@ -157,16 +157,18 @@ $bg-page: #f4f5f7;
   justify-content: center;
   gap: 6px;
   font-size: 0.95rem;
-  transition: background-color 0.2s ease;
+  transition: all 0.3s ease;
 
   &:hover {
-    background-color: darken(#de350b, 10%); 
+    background: linear-gradient(135deg, #ff5252 0%, #e84a5f 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(238, 90, 111, 0.35);
     color: white;
   }
 
   &:active {
-    transform: translateY(1px);
-    background-color: darken(#de350b, 15%);
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(238, 90, 111, 0.25);
   }
 }
 
