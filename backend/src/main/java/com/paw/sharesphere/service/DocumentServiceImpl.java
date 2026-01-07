@@ -132,6 +132,7 @@ public class DocumentServiceImpl implements DocumentService {
         doc.setS3Key(s3Key);
         doc.setSphere(sphere);
         doc.setFolder(folder);
+        doc.setUploadedBy(uploaderEmail);
 
         documentRepository.save(doc);
 
@@ -292,7 +293,7 @@ public class DocumentServiceImpl implements DocumentService {
                 doc.getFileName(),
                 doc.getFileType(),
                 doc.getSize(),
-                "System", // TODO: Add uploadedBy field to Document model
+                doc.getUploadedBy() != null ? doc.getUploadedBy() : "System",
                 doc.getCreatedAt(),
                 doc.getCreatedAt() // Using createdAt as lastModifiedAt for now
         );

@@ -229,18 +229,28 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     if (!this.sphereId) return;
 
     this.documentService.downloadDocument(this.sphereId, documentId).subscribe({
-      next: (blob) => {
-        // Find document name
-        const doc = this.sphere?.recentDocuments.find(d => d.id === documentId);
-        const filename = doc?.name || `document_${documentId}`;
+      next: (response) => {
+        // Extract filename from Content-Disposition header
+        const contentDisposition = response.headers.get('Content-Disposition');
+        let filename = `document_${documentId}`;
+
+        if (contentDisposition) {
+          const filenameMatch = contentDisposition.match(/filename\*=UTF-8''(.+)/);
+          if (filenameMatch && filenameMatch[1]) {
+            filename = decodeURIComponent(filenameMatch[1]);
+          }
+        }
 
         // Create download link
-        const url = window.URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = filename;
-        link.click();
-        window.URL.revokeObjectURL(url);
+        const blob = response.body;
+        if (blob) {
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = filename;
+          link.click();
+          window.URL.revokeObjectURL(url);
+        }
       },
       error: (error) => {
         console.error('Error downloading document:', error);

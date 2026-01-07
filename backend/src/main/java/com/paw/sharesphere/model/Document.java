@@ -31,6 +31,9 @@ public class Document {
     @JoinColumn(name = "folder_id")
     private Folder folder;
 
+    @Column(name = "uploaded_by")
+    private String uploadedBy;
+
     @Column(nullable = false)
     private LocalDateTime createdAt;
 

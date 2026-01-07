@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Document {
@@ -39,9 +39,10 @@ export class DocumentService {
   }
 
   // Download document
-  downloadDocument(sphereId: number, documentId: number): Observable<Blob> {
+  downloadDocument(sphereId: number, documentId: number): Observable<HttpResponse<Blob>> {
     return this.http.get(`${this.apiUrl}/${sphereId}/documents/${documentId}/download`, {
-      responseType: 'blob'
+      responseType: 'blob',
+      observe: 'response'
     });
   }
 

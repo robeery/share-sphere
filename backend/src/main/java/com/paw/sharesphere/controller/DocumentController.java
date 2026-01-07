@@ -1,6 +1,8 @@
 package com.paw.sharesphere.controller;
 
 import com.paw.sharesphere.dto.DocumentResponseDto;
+import com.paw.sharesphere.model.Document;
+import com.paw.sharesphere.repository.DocumentRepository;
 import com.paw.sharesphere.service.DocumentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.ByteArrayResource;
@@ -13,6 +15,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 @RestController
@@ -21,6 +25,7 @@ import java.util.List;
 public class DocumentController {
 
     private final DocumentService documentService;
+    private final DocumentRepository documentRepository;
 
     // --- Ticket #34: Upload File ---
     // POST /api/spheres/{sphereId}/documents
@@ -57,12 +62,20 @@ public class DocumentController {
     ) {
         String email = authentication.getName();
 
+        // Get the document to retrieve the filename
+        Document document = documentRepository.findByIdAndSphereId(documentId, sphereId)
+                .orElseThrow(() -> new RuntimeException("Document not found"));
+
         byte[] data = documentService.downloadDocumentFromSphere(sphereId, documentId, email);
         ByteArrayResource resource = new ByteArrayResource(data);
 
+        // Encode filename to handle special characters
+        String encodedFilename = URLEncoder.encode(document.getFileName(), StandardCharsets.UTF_8)
+                .replaceAll("\\+", "%20");
+
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"file_" + documentId + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename*=UTF-8''" + encodedFilename)
                 .body(resource);
     }
 
