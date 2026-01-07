@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpRequest, HttpEvent } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Sphere {
@@ -76,6 +76,23 @@ export class SphereService {
   inviteUserByEmail(sphereId: number, email: string): Observable<void> {
     const payload = { email };
     return this.http.post<void>(`${this.apiUrl}/${sphereId}/invite`, payload);
+  }
+
+  uploadDocumentWithProgress(sphereId: number, file: File, folderId: number | null): Observable<HttpEvent<any>> {
+    const formData = new FormData();
+    formData.append('file', file);
+    
+    let url = `${this.apiUrl}/${sphereId}/documents`;
+    if (folderId) {
+      url += `?folderId=${folderId}`;
+    }
+
+    const req = new HttpRequest('POST', url, formData, {
+      reportProgress: true,
+      responseType: 'json'
+    });
+
+    return this.http.request(req);
   }
 }
 

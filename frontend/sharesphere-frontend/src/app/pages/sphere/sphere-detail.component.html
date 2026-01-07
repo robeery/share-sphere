@@ -193,6 +193,7 @@
         </div>
       }
 
+      <!-- Documents Tab -->
       @if (activeTab === 'documents') {
       <div class="documents-content">
         <div class="section-header">
@@ -202,7 +203,7 @@
               <button class="primary-btn" (click)="createFolder()">
                 <i class="bi bi-folder-plus"></i> Create Folder
               </button>
-              <button class="primary-btn" (click)="uploadDocument()">
+              <button class="primary-btn" (click)="triggerFileUpload()">
                 <i class="bi bi-upload"></i> Upload Document
               </button>
             </div>
@@ -235,6 +236,49 @@
 
       </div>
     }
+    </div>
+  }
+
+   <input type="file" id="hiddenFileInput" (change)="onFileSelected($event)" style="display: none">
+
+<!-- Toast / Popup System -->
+  @if (toast.visible) {
+    <div class="toast-popup" [class.error-mode]="toast.type === 'ERROR'">
+      
+      <!-- Upload (Progress Bar) -->
+      @if (toast.type === 'UPLOAD') {
+        <div class="popup-header">
+          <span class="file-name">{{ toast.title }}</span>
+          <span class="percentage">{{ toast.progress }}%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" [style.width.%]="toast.progress"></div>
+        </div>
+        <div class="popup-status">Uploading...</div>
+      }
+
+      <!-- Delete -->
+      @if (toast.type === 'CONFIRM_DELETE') {
+        <div class="popup-header">
+          <span class="title">⚠️ {{ toast.title }}</span>
+        </div>
+        <div class="popup-body">
+          {{ toast.message }}
+        </div>
+        <div class="popup-actions">
+          <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+          <button class="btn-confirm-delete" (click)="confirmDelete()">Delete</button>
+        </div>
+      }
+
+      <!-- Success / Error -->
+      @if (toast.type === 'SUCCESS' || toast.type === 'ERROR') {
+        <div class="popup-content-simple">
+          <span class="icon">{{ toast.type === 'SUCCESS' ? '✅' : '❌' }}</span>
+          <span class="message">{{ toast.title }}</span>
+        </div>
+      }
+
     </div>
   }
 </div>

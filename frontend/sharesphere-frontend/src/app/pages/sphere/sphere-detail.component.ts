@@ -6,7 +6,17 @@ import { DocumentService } from '../../services/document.service';
 import { FolderService, FolderResponse } from '../../services/folder.service';
 import { Subscription } from 'rxjs';
 import { FileListComponent } from '../../components/file-list/file-list';
+import { HttpEventType, HttpResponse } from '@angular/common/http';
 
+interface ToastState {
+  visible: boolean;
+  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR';
+  title: string;
+  message?: string;
+  progress?: number;
+  fileName?: string;
+  itemToDelete?: {id: number, type: 'FILE' | 'FOLDER'};
+}
 
 @Component({
   selector: 'app-sphere-detail',
@@ -27,6 +37,16 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   isLoading = true;
   activeTab: 'overview' | 'members' | 'documents' = 'overview';
   private routeSubscription?: Subscription;
+  isUploading = false;
+  uploadProgress= 0
+  currentFileName = '';
+  uploadErrorMessage: string | null = null;
+  toast: ToastState = {
+    visible: false,
+    type: 'SUCCESS',
+    title: '',
+    progress: 0
+  };
 
 
   constructor(
@@ -274,6 +294,43 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     }
   }
 
+  triggerFileUpload(): void {
+    const fileInput = document.getElementById('hiddenFileInput') as HTMLInputElement;
+    if (fileInput) {
+      fileInput.click();
+    }
+  }
+
+  onFileSelected(event: any): void {
+    const file: File = event.target.files[0];
+    event.target.value = '';
+
+    if (!file || !this.sphereId) return;
+
+    this.showToast('UPLOAD', 'Uploading...', 0);
+
+    this.sphereService.uploadDocumentWithProgress(this.sphereId, file, this.currentFolderId).subscribe({
+      next: (event: any) => {
+        if (event.type === HttpEventType.UploadProgress && event.total) {
+            this.toast.progress = Math.round(100 * event.loaded / event.total);
+            this.cdr.detectChanges();
+        } 
+        else if (event instanceof HttpResponse) {
+          this.toast.progress = 100;
+          setTimeout(() => {
+            this.showToast('SUCCESS', 'Upload Complete');
+            this.loadFolders();
+          }, 500);
+        }
+      },
+      error: (error) => {
+        this.showToast('ERROR', 'Upload Failed');
+      }
+    });
+
+    event.target.value = '';
+  }
+
   uploadDocument(): void {
     if (!this.sphereId) return;
 
@@ -417,12 +474,61 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
   onDocumentDeleteClick(item: any): void {
     // When user clicks delete button - check if it's a folder or document
-    if (item && item.id) {
-      if (item.type === 'FOLDER') {
-        this.deleteFolder(item.id);
-      } else {
-        this.deleteDocument(item.id);
-      }
+    if (!item || !item.id) return;
+    this.toast = {
+      visible: true,
+      type: 'CONFIRM_DELETE',
+      title: 'Confirm Deletion',
+      message: `Are you sure you want to delete ${item.name}?`,
+      itemToDelete: {id: item.id, type: item.type}
+    };
+    this.cdr.detectChanges();
+  }
+
+  confirmDelete(): void {
+    if (!this.toast.itemToDelete || !this.sphereId) return;
+
+    const { id, type } = this.toast.itemToDelete;
+    this.toast.visible = false; // Temporarily hide the confirmation (or show a loading indicator)
+
+    if (type === 'FOLDER') {
+      this.folderService.deleteFolder(this.sphereId, id).subscribe({
+        next: () => this.handleDeleteSuccess(),
+        error: () => this.showToast('ERROR', 'Failed to delete folder.')
+      });
+    } else {
+      this.documentService.deleteDocument(this.sphereId, id).subscribe({
+        next: () => this.handleDeleteSuccess(),
+        error: () => this.showToast('ERROR', 'Failed to delete file.')
+      });
+    }
+  }
+
+  cancelDelete(): void {
+    this.toast.visible = false;
+  }
+
+  private handleDeleteSuccess() {
+    this.showToast('SUCCESS', 'Deleted successfully!');
+    this.loadFolders(); // Reload the list
+  }
+
+  // Helper for quick display
+  private showToast(type: ToastState['type'], title: string, progress = 0) {
+    this.toast = {
+      visible: true,
+      type,
+      title,
+      progress,
+      message: type === 'UPLOAD' ? 'Uploading...' : undefined
+    };
+    this.cdr.detectChanges();
+
+    if (type === 'SUCCESS' || type === 'ERROR') {
+      setTimeout(() => {
+        this.toast.visible = false;
+        this.cdr.detectChanges();
+      }, 3000);
     }
   }
 

@@ -812,3 +812,114 @@
   }
 }
 
+$primary-blue: #0052cc;
+$text-dark: #172b4d;
+$text-gray: #6b778c;
+$border-color: #dfe1e6;
+$bg-page: #f4f5f7;
+
+// Toast Popup
+.toast-popup {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 320px;
+  background-color: white;
+  border: 1px solid #dfe1e6;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0 8px 24px rgba(9, 30, 66, 0.25);
+  z-index: 9999;
+  font-family: -apple-system, sans-serif;
+  animation: slideUp 0.3s ease-out;
+
+  &.error-mode {
+    border-left: 4px solid #de350b;
+  }
+
+  .popup-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #172b4d;
+
+    .file-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+    .percentage { color: #0052cc; }
+  }
+
+  .progress-bar-track {
+    width: 100%;
+    height: 6px;
+    background-color: #f4f5f7;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background-color: #0052cc;
+    transition: width 0.2s ease-in-out;
+  }
+
+  .popup-status {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #6b778c;
+  }
+
+  .popup-body {
+    font-size: 0.9rem;
+    color: #42526e;
+    margin-bottom: 16px;
+    line-height: 1.4;
+  }
+
+  .popup-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+
+    button {
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-cancel {
+      background: none;
+      color: #42526e;
+      &:hover { background-color: #f4f5f7; }
+    }
+
+    .btn-confirm-delete {
+      background-color: #de350b;
+      color: white;
+      &:hover { background-color: #bf2600; }
+    }
+  }
+
+  .popup-content-simple {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 500;
+    color: #172b4d;
+    
+    .icon { font-size: 1.2rem; }
+  }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
