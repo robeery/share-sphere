@@ -17,6 +17,19 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   font-size: 0.95rem;
   width: 100%;
   box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  &.is-empty {
+    border: none;
+    box-shadow: none;
+    background: transparent;
+    padding: 0;
+  }
+}
+
+.empty-state {
+  color: #6b778c;
+  font-style: italic;
+  padding: 10px 0;
+  text-align: center;
 }
 
 .paw-row {

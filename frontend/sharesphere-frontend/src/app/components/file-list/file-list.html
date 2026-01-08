@@ -1,7 +1,12 @@
-<div class="paw-container">
+<div class="paw-container" [class.is-empty]="items.length === 0">
 
   <!-- HEADER -->
-  <div class="paw-row header">
+  @if(items.length === 0){
+    <div class="no-items">
+      This sphere is empty.
+    </div>
+  } @else {
+    <div class="paw-row header">
     <div class="cell-icon"></div>
     <div class="cell-name">NAME</div>
     <div class="cell-type">TYPE</div>
@@ -9,7 +14,9 @@
     <div class="cell-user">UPLOADED BY</div>
     <div class="cell-date">DATE</div>
     <div class="cell-actions">ACTIONS</div>
-  </div>
+    </div>
+  }
+  
 
   <!-- LIST -->
   <div class="body-list">
