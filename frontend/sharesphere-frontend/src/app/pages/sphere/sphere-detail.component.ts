@@ -11,13 +11,15 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 interface ToastState {
   visible: boolean;
-  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR' | 'CREATE_FOLDER';
+  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR' | 'CREATE_FOLDER' | 'CHANGE_ROLE';
   title: string;
   message?: string;
   progress?: number;
   fileName?: string;
   itemToDelete?: {id: number, type: 'FILE' | 'FOLDER'};
   inputValue?: string;
+  targetMemberId?: number;
+  selectedRole?: string;
 }
 
 @Component({
@@ -291,7 +293,74 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   }
 
- removeMember(memberId: number): void {
+onRoleChange(member: any, event: Event): void {
+    if (!this.sphereId) return;
+
+    const selectElement = event.target as HTMLSelectElement;
+    const newRole = selectElement.value;
+    const oldRole = member.role;
+
+    if (newRole === oldRole) return;
+
+    if (confirm(`Are you sure you want to change ${member.firstName}'s role to ${newRole}?`)) {
+      member.role = newRole;
+
+      this.sphereService.updateMemberRole(this.sphereId, member.id, newRole).subscribe({
+        next: () => {
+          this.showToast('SUCCESS', 'Role updated successfully');
+        },
+        error: (error) => {
+          member.role = oldRole;
+          selectElement.value = oldRole; 
+          this.showToast('ERROR', 'Failed to update role');
+          console.error(error);
+        }
+      });
+    } else {
+      selectElement.value = oldRole;
+    }
+  }
+
+onChangeRoleClick(member: any): void {
+    this.toast = {
+      visible: true,
+      type: 'CHANGE_ROLE',
+      title: 'Changing role for ' + member.firstName,
+      targetMemberId: member.id,
+      selectedRole: member.role
+    };
+  }
+
+confirmChangeRole(): void {
+    if (!this.sphereId || !this.toast.targetMemberId || !this.toast.selectedRole) return;
+
+    const memberId = this.toast.targetMemberId;
+    const newRole = this.toast.selectedRole;
+    const member = this.sphere?.members.find(m => m.id === memberId);
+    if (!member) return;
+
+    const oldRole = member.role;
+    this.toast.visible = false;
+
+    member.role = newRole;
+
+    this.sphereService.updateMemberRole(this.sphereId, memberId, newRole).subscribe({
+      next: () => {
+        this.showToast('SUCCESS', 'Role updated successfully');
+      },
+      error: (error) => {
+        member.role = oldRole;
+        this.showToast('ERROR', 'Failed to update role');
+        console.error(error);
+      }
+    });
+  }
+
+selectRoleOption(role: string): void {
+    this.toast.selectedRole = role;
+  }  
+
+removeMember(memberId: number): void {
     if (!this.sphereId) return;
 
     if (confirm('Are you sure you want to remove this member?')) {

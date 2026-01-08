@@ -73,6 +73,11 @@ export class SphereService {
     return this.http.delete<void>(`${this.apiUrl}/${sphereId}/members/${userId}`);
   }
 
+  updateMemberRole(sphereId: number, memberId: number, newRole: string): Observable<void> {
+    const payload = { role: newRole };
+    return this.http.put<void>(`${this.apiUrl}/${sphereId}/members/${memberId}/role`, payload);
+  }
+
   inviteUserByEmail(sphereId: number, email: string): Observable<void> {
     const payload = { email };
     return this.http.post<void>(`${this.apiUrl}/${sphereId}/invite`, payload);

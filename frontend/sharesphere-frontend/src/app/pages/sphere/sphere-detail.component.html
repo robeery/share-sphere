@@ -1,5 +1,4 @@
 <div class="sphere-detail-page">
-  <!-- Loading State -->
   @if (isLoading) {
     <div class="loading-container">
       <div class="spinner"></div>
@@ -7,9 +6,7 @@
     </div>
   }
 
-  <!-- Sphere Content -->
   @if (!isLoading && sphere) {
-    <!-- Header -->
     <div class="sphere-header">
       <div class="header-top">
         <button class="back-btn" (click)="goBack()">
@@ -50,7 +47,6 @@
       </div>
     </div>
 
-    <!-- Tabs -->
     <div class="tabs">
       <button
         class="tab"
@@ -75,12 +71,9 @@
       </button>
     </div>
 
-    <!-- Tab Content -->
     <div class="tab-content">
-      <!-- Overview Tab -->
       @if (activeTab === 'overview') {
         <div class="overview-grid">
-          <!-- Stats Cards -->
           <div class="stats-section">
             <h2>Statistics</h2>
             <div class="stats-grid">
@@ -108,7 +101,6 @@
             </div>
           </div>
 
-        <!-- Recent Documents -->
         <div class="recent-section">
           <div class="section-header">
             <h2>Recent Files & Folders</h2>
@@ -124,7 +116,6 @@
             </app-file-list>
         </div>
 
-          <!-- Recent Members -->
           <div class="recent-section">
             <div class="section-header">
               <h2>Recent Members</h2>
@@ -152,7 +143,6 @@
         </div>
       }
 
-      <!-- Members Tab -->
       @if (activeTab === 'members') {
         <div class="members-content">
           <div class="section-header">
@@ -182,7 +172,11 @@
                 </div>
                 @if (canManageSphere && member.role !== 'OWNER') {
                   <div class="member-card-footer">
-                    <button class="remove-btn-small" (click)="removeMember(member.id)">
+                      <button class="action-btn-link role-btn" (click)="onChangeRoleClick(member)">
+                      Change Role
+                      </button>
+                    <div class="separator"></div>
+                    <button class="action-btn-link remove-btn" (click)="removeMember(member.id)">
                       Remove
                     </button>
                   </div>
@@ -193,7 +187,6 @@
         </div>
       }
 
-      <!-- Documents Tab -->
       @if (activeTab === 'documents') {
       <div class="documents-content">
         <div class="section-header">
@@ -210,7 +203,6 @@
           }
         </div>
 
-        <!-- Breadcrumb Navigation -->
         <div class="breadcrumb-nav">
           @for (breadcrumb of breadcrumbs; track breadcrumb.id; let isLast = $last) {
             <span>
@@ -241,11 +233,9 @@
 
    <input type="file" id="hiddenFileInput" (change)="onFileSelected($event)" style="display: none">
 
-<!-- Toast / Popup System -->
-  @if (toast.visible) {
+@if (toast.visible) {
     <div class="toast-popup" [class.error-mode]="toast.type === 'ERROR'">
       
-      <!-- Upload (Progress Bar) -->
       @if (toast.type === 'UPLOAD') {
         <div class="popup-header">
           <span class="file-name">{{ toast.title }}</span>
@@ -257,7 +247,6 @@
         <div class="popup-status">Uploading...</div>
       }
 
-      <!-- Delete -->
       @if (toast.type === 'CONFIRM_DELETE') {
         <div class="popup-header">
           <span class="title">⚠️ {{ toast.title }}</span>
@@ -271,7 +260,6 @@
         </div>
       }
 
-      <!-- Create Folder -->
       @if (toast.type === 'CREATE_FOLDER') {
         <div class="popup-header">
           <span class="title">📁 {{ toast.title }}</span>
@@ -292,7 +280,6 @@
         </div>
       }
 
-      <!-- Success / Error -->
       @if (toast.type === 'SUCCESS' || toast.type === 'ERROR') {
         <div class="popup-content-simple">
           <span class="icon">{{ toast.type === 'SUCCESS' ? '✅' : '❌' }}</span>
@@ -300,6 +287,52 @@
         </div>
       }
 
+      @if (toast.type === 'CHANGE_ROLE') {
+      <div class="popup-header">
+        <span class="title">👤 {{ toast.title }}</span>
+      </div>
+      
+      <div class="popup-body">
+        <p class="popup-subtitle">Assign a new role:</p>
+        
+        <div class="role-options">
+          <label class="role-option" [class.selected]="toast.selectedRole === 'EDITOR'">
+            <input type="radio" name="role" value="EDITOR" 
+                  [checked]="toast.selectedRole === 'EDITOR'"
+                  (change)="selectRoleOption('EDITOR')">
+            <div class="role-info">
+              <span class="role-name">Editor</span>
+              <span class="role-desc">Can upload, edit and delete files.</span>
+            </div>
+          </label>
+
+          <label class="role-option" [class.selected]="toast.selectedRole === 'VIEWER'">
+            <input type="radio" name="role" value="VIEWER" 
+                  [checked]="toast.selectedRole === 'VIEWER'"
+                  (change)="selectRoleOption('VIEWER')">
+            <div class="role-info">
+              <span class="role-name">Viewer</span>
+              <span class="role-desc">Can only view and download files.</span>
+            </div>
+          </label>
+          
+          <label class="role-option" [class.selected]="toast.selectedRole === 'ADMIN'">
+            <input type="radio" name="role" value="ADMIN" 
+                  [checked]="toast.selectedRole === 'ADMIN'"
+                  (change)="selectRoleOption('ADMIN')">
+            <div class="role-info">
+              <span class="role-name">Admin</span>
+              <span class="role-desc">Can fully manage both members and files.</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="popup-actions">
+        <button class="btn-cancel" (click)="cancelCreateFolder()">Cancel</button>
+        <button class="btn-confirm-create" (click)="confirmChangeRole()">Save</button>
+      </div>
+    }
     </div>
   }
 </div>
