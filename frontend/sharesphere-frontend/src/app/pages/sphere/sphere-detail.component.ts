@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { SphereService, SphereDetail } from '../../services/sphere.service';
 import { DocumentService } from '../../services/document.service';
 import { FolderService, FolderResponse } from '../../services/folder.service';
+import { AuthService } from '../../services/auth';
 import { Subscription } from 'rxjs';
 import { FileListComponent } from '../../components/file-list/file-list';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
@@ -45,6 +46,8 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   uploadProgress= 0
   currentFileName = '';
   uploadErrorMessage: string | null = null;
+  currentUserEmail: string = '';
+
   toast: ToastState = {
     visible: false,
     type: 'SUCCESS',
@@ -52,24 +55,34 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     progress: 0
   };
 
-
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private sphereService: SphereService,
     private documentService: DocumentService,
     private folderService: FolderService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    // Subscribe to route parameter changes to reload data when navigating between spheres
+    const userInfo = this.authService.getUserInfo();
+    if (userInfo && userInfo.email) {
+      this.currentUserEmail = userInfo.email.toLowerCase();
+    } else {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        try {
+          const parsed = JSON.parse(storedUser);
+          this.currentUserEmail = parsed.email?.toLowerCase() || '';
+        } catch (e) {}
+      }
+    }
+
     this.routeSubscription = this.route.paramMap.subscribe(params => {
       const id = params.get('id');
-      console.log('[SphereDetail] Route param ID:', id);
       if (id) {
         this.sphereId = parseInt(id, 10);
-        console.log('[SphereDetail] Loading sphere with ID:', this.sphereId);
         this.loadSphereDetails();
       }
     });
@@ -78,25 +91,13 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   loadSphereDetails(): void {
     this.isLoading = true;
     this.cdr.detectChanges();
-    console.log('[SphereDetail] Started loading, isLoading:', this.isLoading);
+    console.log('[SphereDetail] Started loading...');
 
-    // Real API call to backend
     this.sphereService.getSphereDetail(this.sphereId!).subscribe({
       next: (sphere) => {
-        console.log('[SphereDetail] ========== RECEIVED FRESH DATA FROM BACKEND ==========');
-        console.log('[SphereDetail] Sphere ID:', sphere.id);
-        console.log('[SphereDetail] Sphere Name:', sphere.name);
-        console.log('[SphereDetail] Members Count:', sphere.members?.length || 0);
-        console.log('[SphereDetail] All Members:', sphere.members);
-        console.log('[SphereDetail] Member IDs:', sphere.members?.map(m => m.id) || []);
-        console.log('[SphereDetail] =====================================================');
-
         this.sphere = sphere;
-
-        // Load folders
         this.loadFolders();
-
-        console.log('[SphereDetail] UI updated - now displaying', this.sphere.members?.length, 'members');
+        console.log('[SphereDetail] Data loaded.');
       },
       error: (error) => {
         console.error('[SphereDetail] Error loading sphere:', error);
@@ -110,7 +111,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   loadFolders(): void {
     if (!this.sphereId) return;
 
-    // Load both folders and documents for current folder
     this.folderService.getFolders(this.sphereId, this.currentFolderId).subscribe({
       next: (folders) => {
         this.folders = folders;
@@ -144,7 +144,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   }
 
   combineFoldersAndDocuments(): void {
-    // Convert folders to file list format
     const folderItems = this.folders.map(folder => ({
       id: folder.id,
       name: folder.name,
@@ -154,10 +153,8 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
       uploadedAt: folder.createdAt
     }));
 
-    // Combine folders and documents from current folder
     this.combinedItems = [...folderItems, ...this.documents];
 
-    // For overview tab - combine root folders with recent documents
     if (this.currentFolderId === null && this.sphere) {
       this.recentItems = [...folderItems, ...this.documents].slice(0, 5);
     }
@@ -178,7 +175,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   getRoleBadgeClass(role: string): string {
     switch (role) {
       case 'OWNER':
-        return 'badge-admin';
       case 'ADMIN':
         return 'badge-admin';  
       case 'EDITOR':
@@ -213,20 +209,13 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   formatDate(dateString: string): string {
     const date = new Date(dateString);
     const now = new Date();
-
-    // Use floor instead of ceil for accurate day difference
     const diffTime = Math.abs(now.getTime() - date.getTime());
     const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-    if (diffDays === 0) {
-      return 'Today';
-    } else if (diffDays === 1) {
-      return 'Yesterday';
-    } else if (diffDays < 7) {
-      return `${diffDays} days ago`;
-    } else {
-      return date.toLocaleDateString();
-    }
+    if (diffDays === 0) return 'Today';
+    if (diffDays === 1) return 'Yesterday';
+    if (diffDays < 7) return `${diffDays} days ago`;
+    return date.toLocaleDateString();
   }
 
   downloadDocument(documentId: number): void {
@@ -234,7 +223,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
     this.documentService.downloadDocument(this.sphereId, documentId).subscribe({
       next: (response) => {
-        // Extract filename from Content-Disposition header
         const contentDisposition = response.headers.get('Content-Disposition');
         let filename = `document_${documentId}`;
 
@@ -245,7 +233,6 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
           }
         }
 
-        // Create download link
         const blob = response.body;
         if (blob) {
           const url = window.URL.createObjectURL(blob);
@@ -269,15 +256,12 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
     if (confirm('Are you sure you want to delete this document?')) {
       this.documentService.deleteDocument(this.sphereId, documentId).subscribe({
         next: () => {
-          console.log('Document deleted successfully');
-          alert('Document deleted successfully!');
-          // Reload sphere details
+          this.showToast('SUCCESS', 'Document deleted successfully!');
           this.loadSphereDetails();
         },
         error: (error) => {
-          console.error('Error deleting document:', error);
           const errorMessage = error.error?.message || error.message || 'Error deleting document';
-          alert(errorMessage);
+          this.showToast('ERROR', errorMessage);
         }
       });
     }
@@ -285,43 +269,13 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
   formatFileSize(bytes?: number): string {
     if (!bytes || bytes === 0) return '-';
-
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
-
     return Math.round((bytes / Math.pow(k, i)) * 100) / 100 + ' ' + sizes[i];
   }
 
-onRoleChange(member: any, event: Event): void {
-    if (!this.sphereId) return;
-
-    const selectElement = event.target as HTMLSelectElement;
-    const newRole = selectElement.value;
-    const oldRole = member.role;
-
-    if (newRole === oldRole) return;
-
-    if (confirm(`Are you sure you want to change ${member.firstName}'s role to ${newRole}?`)) {
-      member.role = newRole;
-
-      this.sphereService.updateMemberRole(this.sphereId, member.id, newRole).subscribe({
-        next: () => {
-          this.showToast('SUCCESS', 'Role updated successfully');
-        },
-        error: (error) => {
-          member.role = oldRole;
-          selectElement.value = oldRole; 
-          this.showToast('ERROR', 'Failed to update role');
-          console.error(error);
-        }
-      });
-    } else {
-      selectElement.value = oldRole;
-    }
-  }
-
-onChangeRoleClick(member: any): void {
+  onChangeRoleClick(member: any): void {
     this.toast = {
       visible: true,
       type: 'CHANGE_ROLE',
@@ -331,7 +285,7 @@ onChangeRoleClick(member: any): void {
     };
   }
 
-confirmChangeRole(): void {
+  confirmChangeRole(): void {
     if (!this.sphereId || !this.toast.targetMemberId || !this.toast.selectedRole) return;
 
     const memberId = this.toast.targetMemberId;
@@ -356,34 +310,22 @@ confirmChangeRole(): void {
     });
   }
 
-selectRoleOption(role: string): void {
+  selectRoleOption(role: string): void {
     this.toast.selectedRole = role;
   }  
 
-removeMember(memberId: number): void {
+  removeMember(memberId: number): void {
     if (!this.sphereId) return;
 
     if (confirm('Are you sure you want to remove this member?')) {
-      console.log('========== REMOVE MEMBER STARTED ==========');
-      console.log('Member ID to remove:', memberId);
-      console.log('Sphere ID:', this.sphereId);
-      console.log('Current member count BEFORE remove:', this.sphere?.members.length);
-      console.log('Current member IDs:', this.sphere?.members.map(m => m.id));
-
       this.sphereService.removeMember(this.sphereId, memberId).subscribe({
         next: () => {
-          console.log('✅ Backend confirmed: Member removed successfully');
-          alert('Member removed successfully!');
-
-          console.log('Now reloading sphere details...');
+          this.showToast('SUCCESS', 'Member removed successfully!');
           this.loadSphereDetails();
         },
         error: (error) => {
-          console.error('❌ Error removing member:', error);
-          console.error('Error status:', error.status);
-          console.error('Error details:', error.error);
           const errorMessage = error.error?.message || error.message || 'Error removing member';
-          alert(errorMessage);
+          this.showToast('ERROR', errorMessage);
         }
       });
     }
@@ -422,38 +364,14 @@ removeMember(memberId: number): void {
         this.showToast('ERROR', 'Upload Failed');
       }
     });
-
-    event.target.value = '';
   }
 
   uploadDocument(): void {
-    if (!this.sphereId) return;
-
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.onchange = (e: any) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      this.documentService.uploadDocument(this.sphereId!, file, this.currentFolderId).subscribe({
-        next: (document) => {
-          console.log('Document uploaded successfully:', document);
-          alert('Document uploaded successfully!');
-          // Reload current folder contents
-          this.loadFolders();
-        },
-        error: (error) => {
-          console.error('Error uploading document:', error);
-          alert('Error uploading document. Please try again.');
-        }
-      });
-    };
-    input.click();
+    this.triggerFileUpload();
   }
 
   createFolder(): void {
     if (!this.sphereId) return;
-
     this.toast = {
       visible: true,
       type: 'CREATE_FOLDER',
@@ -478,7 +396,6 @@ removeMember(memberId: number): void {
         this.loadFolders();
       },
       error: (error) => {
-        console.error('Error creating folder:', error);
         const errorMessage = error.error?.message || error.message || 'Error creating folder';
         this.showToast('ERROR', errorMessage);
       }
@@ -492,43 +409,32 @@ removeMember(memberId: number): void {
 
   editSphere(): void {
     if (!this.sphereId || !this.sphere) return;
-
     const newName = prompt('Enter new sphere name:', this.sphere.name);
-    if (newName === null) return; // User cancelled
-
+    if (newName === null) return;
     const newDescription = prompt('Enter new description:', this.sphere.description);
-    if (newDescription === null) return; // User cancelled
+    if (newDescription === null) return;
 
     this.sphereService.updateSphere(this.sphereId, newName, newDescription).subscribe({
       next: () => {
-        console.log('Sphere updated successfully');
-        alert('Sphere updated successfully!');
-        // Reload sphere details
+        this.showToast('SUCCESS', 'Sphere updated successfully!');
         this.loadSphereDetails();
       },
       error: (error) => {
-        console.error('Error updating sphere:', error);
         const errorMessage = error.error?.message || error.message || 'Error updating sphere';
-        alert(errorMessage);
+        this.showToast('ERROR', errorMessage);
       }
     });
   }
 
   deleteSphere(): void {
     if (!this.sphereId) return;
-
     if (confirm('Are you sure you want to delete this sphere? This action cannot be undone.')) {
-      console.log('Deleting sphere:', this.sphereId);
       this.sphereService.deleteSphere(this.sphereId).subscribe({
         next: () => {
-          console.log('Sphere deleted successfully');
           alert('Sphere deleted successfully!');
-          console.log('Navigating to dashboard...');
-          // Navigate back to dashboard
           this.router.navigate(['/dashboard']);
         },
         error: (error) => {
-          console.error('Error deleting sphere:', error);
           const errorMessage = error.error?.message || error.message || 'Error deleting sphere';
           alert(errorMessage);
         }
@@ -542,17 +448,9 @@ removeMember(memberId: number): void {
     }
   }
 
-  onFileClick(file: any) {
-    console.log('Selected file:', file);
-    if (file.type === 'FILE') {
-      alert(`Downloading ${file.name}...`);
-    } else {
-      console.log('Entering folder:', file.name);
-    }
-  }
+  onFileClick(file: any) { /* ... */ }
 
   onDocumentClick(document: any): void {
-    // Check if it's a folder or document
     if (document.type === 'FOLDER') {
       this.navigateToFolder(document);
     } else if (document && document.id) {
@@ -562,12 +460,10 @@ removeMember(memberId: number): void {
 
   navigateToFolder(folder: any): void {
     this.currentFolderId = folder.id;
-    // Add to breadcrumbs if not already there
     const existingIndex = this.breadcrumbs.findIndex(b => b.id === folder.id);
     if (existingIndex === -1) {
       this.breadcrumbs.push({ id: folder.id, name: folder.name });
     } else {
-      // Navigate back to an existing breadcrumb - truncate after it
       this.breadcrumbs = this.breadcrumbs.slice(0, existingIndex + 1);
     }
     this.loadFolders();
@@ -583,7 +479,6 @@ removeMember(memberId: number): void {
   }
 
   onDocumentDeleteClick(item: any): void {
-    // When user clicks delete button - check if it's a folder or document
     if (!item || !item.id) return;
     this.toast = {
       visible: true,
@@ -597,9 +492,8 @@ removeMember(memberId: number): void {
 
   confirmDelete(): void {
     if (!this.toast.itemToDelete || !this.sphereId) return;
-
     const { id, type } = this.toast.itemToDelete;
-    this.toast.visible = false; // Temporarily hide the confirmation (or show a loading indicator)
+    this.toast.visible = false; 
 
     if (type === 'FOLDER') {
       this.folderService.deleteFolder(this.sphereId, id).subscribe({
@@ -620,10 +514,9 @@ removeMember(memberId: number): void {
 
   private handleDeleteSuccess() {
     this.showToast('SUCCESS', 'Deleted successfully!');
-    this.loadFolders(); // Reload the list
+    this.loadFolders(); 
   }
 
-  // Helper for quick display
   private showToast(type: ToastState['type'], title: string, progress = 0) {
     this.toast = {
       visible: true,
@@ -633,8 +526,7 @@ removeMember(memberId: number): void {
       message: type === 'UPLOAD' ? 'Uploading...' : undefined
     };
     this.cdr.detectChanges();
-
-    if (type === 'SUCCESS' || type === 'ERROR') {
+    if (['SUCCESS', 'ERROR'].includes(type)) {
       setTimeout(() => {
         this.toast.visible = false;
         this.cdr.detectChanges();
@@ -644,18 +536,14 @@ removeMember(memberId: number): void {
 
   deleteFolder(folderId: number): void {
     if (!this.sphereId) return;
-
-    if (confirm('Are you sure you want to delete this folder? All contents (subfolders and files) will be permanently deleted.')) {
+    if (confirm('Are you sure you want to delete this folder?')) {
       this.folderService.deleteFolder(this.sphereId, folderId).subscribe({
         next: () => {
-          console.log('Folder deleted successfully');
-          alert('Folder deleted successfully!');
+          this.showToast('SUCCESS', 'Folder deleted successfully!');
           this.loadFolders();
         },
         error: (error) => {
-          console.error('Error deleting folder:', error);
-          const errorMessage = error.error?.message || error.message || 'Error deleting folder';
-          alert(errorMessage);
+          this.showToast('ERROR', 'Error deleting folder');
         }
       });
     }

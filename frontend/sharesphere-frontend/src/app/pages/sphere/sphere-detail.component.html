@@ -170,12 +170,12 @@
                   <div class="member-email">{{ member.email }}</div>
                   <div class="member-joined">Joined {{ formatDate(member.joinedAt) }}</div>
                 </div>
-                @if (canManageSphere && member.role !== 'OWNER') {
+                
+                @if (canManageSphere && member.role !== 'OWNER' && member.email.toLowerCase() !== currentUserEmail) {
                   <div class="member-card-footer">
                       <button class="action-btn-link role-btn" (click)="onChangeRoleClick(member)">
                       Change Role
                       </button>
-                    <div class="separator"></div>
                     <button class="action-btn-link remove-btn" (click)="removeMember(member.id)">
                       Remove
                     </button>
@@ -296,15 +296,6 @@
         <p class="popup-subtitle">Assign a new role:</p>
         
         <div class="role-options">
-          <label class="role-option" [class.selected]="toast.selectedRole === 'EDITOR'">
-            <input type="radio" name="role" value="EDITOR" 
-                  [checked]="toast.selectedRole === 'EDITOR'"
-                  (change)="selectRoleOption('EDITOR')">
-            <div class="role-info">
-              <span class="role-name">Editor</span>
-              <span class="role-desc">Can upload, edit and delete files.</span>
-            </div>
-          </label>
 
           <label class="role-option" [class.selected]="toast.selectedRole === 'VIEWER'">
             <input type="radio" name="role" value="VIEWER" 
@@ -315,6 +306,16 @@
               <span class="role-desc">Can only view and download files.</span>
             </div>
           </label>
+
+          <label class="role-option" [class.selected]="toast.selectedRole === 'EDITOR'">
+            <input type="radio" name="role" value="EDITOR" 
+                  [checked]="toast.selectedRole === 'EDITOR'"
+                  (change)="selectRoleOption('EDITOR')">
+            <div class="role-info">
+              <span class="role-name">Editor</span>
+              <span class="role-desc">Can upload, edit and delete files.</span>
+            </div>
+          </label>
           
           <label class="role-option" [class.selected]="toast.selectedRole === 'ADMIN'">
             <input type="radio" name="role" value="ADMIN" 
@@ -322,7 +323,7 @@
                   (change)="selectRoleOption('ADMIN')">
             <div class="role-info">
               <span class="role-name">Admin</span>
-              <span class="role-desc">Can fully manage both members and files.</span>
+              <span class="role-desc">Full access to manage sphere.</span>
             </div>
           </label>
         </div>
