@@ -12,15 +12,17 @@ import { HttpEventType, HttpResponse } from '@angular/common/http';
 
 interface ToastState {
   visible: boolean;
-  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR' | 'CREATE_FOLDER' | 'CHANGE_ROLE';
+  type: 'UPLOAD' | 'CONFIRM_DELETE' | 'SUCCESS' | 'ERROR' | 'CREATE_FOLDER' | 'CHANGE_ROLE' | 'EDIT_SPHERE' | 'CONFIRM_DELETE_SPHERE' | 'CONFIRM_REMOVE_MEMBER';
   title: string;
   message?: string;
   progress?: number;
   fileName?: string;
   itemToDelete?: {id: number, type: 'FILE' | 'FOLDER'};
   inputValue?: string;
+  inputValue2?: string;
   targetMemberId?: number;
   selectedRole?: string;
+  memberToRemove?: {id: number, name: string};
 }
 
 @Component({
@@ -315,20 +317,43 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   }  
 
   removeMember(memberId: number): void {
-    if (!this.sphereId) return;
+    if (!this.sphereId || !this.sphere) return;
 
-    if (confirm('Are you sure you want to remove this member?')) {
-      this.sphereService.removeMember(this.sphereId, memberId).subscribe({
-        next: () => {
-          this.showToast('SUCCESS', 'Member removed successfully!');
-          this.loadSphereDetails();
-        },
-        error: (error) => {
-          const errorMessage = error.error?.message || error.message || 'Error removing member';
-          this.showToast('ERROR', errorMessage);
-        }
-      });
-    }
+    // Find the member to get their name
+    const member = this.sphere.members.find(m => m.id === memberId);
+    if (!member) return;
+
+    const memberName = `${member.firstName} ${member.lastName}`;
+
+    this.toast = {
+      visible: true,
+      type: 'CONFIRM_REMOVE_MEMBER',
+      title: 'Remove Member',
+      message: `Are you sure you want to remove ${memberName} from this sphere?`,
+      memberToRemove: { id: memberId, name: memberName }
+    };
+  }
+
+  confirmRemoveMember(): void {
+    if (!this.sphereId || !this.toast.memberToRemove) return;
+
+    this.toast.visible = false;
+    const memberId = this.toast.memberToRemove.id;
+
+    this.sphereService.removeMember(this.sphereId, memberId).subscribe({
+      next: () => {
+        this.showToast('SUCCESS', 'Member removed successfully!');
+        this.loadSphereDetails();
+      },
+      error: (error) => {
+        const errorMessage = error.error?.message || error.message || 'Error removing member';
+        this.showToast('ERROR', errorMessage);
+      }
+    });
+  }
+
+  cancelRemoveMember(): void {
+    this.toast.visible = false;
   }
 
   triggerFileUpload(): void {
@@ -409,10 +434,23 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
   editSphere(): void {
     if (!this.sphereId || !this.sphere) return;
-    const newName = prompt('Enter new sphere name:', this.sphere.name);
-    if (newName === null) return;
-    const newDescription = prompt('Enter new description:', this.sphere.description);
-    if (newDescription === null) return;
+
+    this.toast = {
+      visible: true,
+      type: 'EDIT_SPHERE',
+      title: 'Edit Sphere',
+      message: 'Update sphere information',
+      inputValue: this.sphere.name,
+      inputValue2: this.sphere.description
+    };
+  }
+
+  confirmEditSphere(): void {
+    if (!this.sphereId || !this.toast.inputValue?.trim()) return;
+
+    const newName = this.toast.inputValue.trim();
+    const newDescription = this.toast.inputValue2?.trim() || '';
+    this.toast.visible = false;
 
     this.sphereService.updateSphere(this.sphereId, newName, newDescription).subscribe({
       next: () => {
@@ -427,19 +465,36 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   }
 
   deleteSphere(): void {
+    if (!this.sphereId || !this.sphere) return;
+
+    this.toast = {
+      visible: true,
+      type: 'CONFIRM_DELETE_SPHERE',
+      title: 'Delete Sphere',
+      message: `Are you sure you want to delete "${this.sphere.name}"? This action cannot be undone and will delete all documents and folders.`
+    };
+  }
+
+  confirmDeleteSphere(): void {
     if (!this.sphereId) return;
-    if (confirm('Are you sure you want to delete this sphere? This action cannot be undone.')) {
-      this.sphereService.deleteSphere(this.sphereId).subscribe({
-        next: () => {
-          alert('Sphere deleted successfully!');
+    this.toast.visible = false;
+
+    this.sphereService.deleteSphere(this.sphereId).subscribe({
+      next: () => {
+        this.showToast('SUCCESS', 'Sphere deleted successfully!');
+        setTimeout(() => {
           this.router.navigate(['/dashboard']);
-        },
-        error: (error) => {
-          const errorMessage = error.error?.message || error.message || 'Error deleting sphere';
-          alert(errorMessage);
-        }
-      });
-    }
+        }, 1500);
+      },
+      error: (error) => {
+        const errorMessage = error.error?.message || error.message || 'Error deleting sphere';
+        this.showToast('ERROR', errorMessage);
+      }
+    });
+  }
+
+  cancelEditSphere(): void {
+    this.toast.visible = false;
   }
 
   ngOnDestroy(): void {

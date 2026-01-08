@@ -119,4 +119,14 @@
       </div>
     }
   </div>
+
+  <!-- Toast Notification -->
+  @if (toast.visible) {
+    <div class="toast-popup" [class.error-mode]="toast.type === 'ERROR'">
+      <div class="popup-content-simple">
+        <span class="icon">{{ toast.type === 'SUCCESS' ? '✅' : '❌' }}</span>
+        <span class="message">{{ toast.title }}</span>
+      </div>
+    </div>
+  }
 </div>

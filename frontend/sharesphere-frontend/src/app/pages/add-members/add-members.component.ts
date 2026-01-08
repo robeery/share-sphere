@@ -1,10 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, NgZone } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserSearchComponent } from '../../components/user-search/user-search.component';
 import { User, UserService } from '../../services/user.service';
 import { SphereService } from '../../services/sphere.service';
+
+interface ToastState {
+  visible: boolean;
+  type: 'SUCCESS' | 'ERROR';
+  title: string;
+}
 
 @Component({
   selector: 'app-add-members',
@@ -20,12 +26,19 @@ export class AddMembersComponent {
   addedUsers: User[] = [];
   emailInput = '';
   isAdding = false;
+  toast: ToastState = {
+    visible: false,
+    type: 'SUCCESS',
+    title: ''
+  };
 
   constructor(
     private route: ActivatedRoute,
     private router: Router,
     private userService: UserService,
-    private sphereService: SphereService
+    private sphereService: SphereService,
+    private cdr: ChangeDetectorRef,
+    private ngZone: NgZone
   ) {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
@@ -33,14 +46,28 @@ export class AddMembersComponent {
     }
   }
 
+  showToast(type: 'SUCCESS' | 'ERROR', title: string): void {
+    this.ngZone.run(() => {
+      this.toast = { visible: true, type, title };
+      this.cdr.detectChanges();
+    });
+
+    setTimeout(() => {
+      this.ngZone.run(() => {
+        this.toast.visible = false;
+        this.cdr.detectChanges();
+      });
+    }, 3000);
+  }
+
   onUserSelected(user: User): void {
     if (this.selectedUsers.find(u => u.id === user.id)) {
-      alert('User already selected!');
+      this.showToast('ERROR', 'User already selected!');
       return;
     }
 
     if (this.addedUsers.find(u => u.id === user.id)) {
-      alert('User already added to sphere!');
+      this.showToast('ERROR', 'User already added to sphere!');
       return;
     }
 
@@ -53,17 +80,17 @@ export class AddMembersComponent {
 
   addEmail(): void {
     if (!this.emailInput.trim()) {
-      alert('Please enter an email address');
+      this.showToast('ERROR', 'Please enter an email address');
       return;
     }
 
     if (!this.isValidEmail(this.emailInput)) {
-      alert('Please enter a valid email address');
+      this.showToast('ERROR', 'Please enter a valid email address');
       return;
     }
 
     if (!this.sphereId) {
-      alert('Sphere ID is missing');
+      this.showToast('ERROR', 'Sphere ID is missing');
       return;
     }
 
@@ -73,7 +100,7 @@ export class AddMembersComponent {
     this.sphereService.inviteUserByEmail(this.sphereId, this.emailInput).subscribe({
       next: () => {
         console.log('User invited successfully via email');
-        alert(`Invitation sent to ${this.emailInput}!`);
+        this.showToast('SUCCESS', `Invitation sent to ${this.emailInput}!`);
         this.emailInput = '';
         this.isAdding = false;
       },
@@ -99,7 +126,7 @@ export class AddMembersComponent {
           errorMessage = 'Server error - please try again later';
         }
 
-        alert(errorMessage);
+        this.showToast('ERROR', errorMessage);
         this.isAdding = false;
       }
     });
@@ -107,12 +134,12 @@ export class AddMembersComponent {
 
   addSelectedUsers(): void {
     if (this.selectedUsers.length === 0) {
-      alert('Please select at least one user');
+      this.showToast('ERROR', 'Please select at least one user');
       return;
     }
 
     if (!this.sphereId) {
-      alert('Sphere ID is missing');
+      this.showToast('ERROR', 'Sphere ID is missing');
       return;
     }
 
@@ -128,12 +155,13 @@ export class AddMembersComponent {
         this.addedUsers.push(...this.selectedUsers);
         this.selectedUsers = [];
         this.isAdding = false;
-        alert('Users added successfully!');
+        this.showToast('SUCCESS', 'Users added successfully!');
       })
-      .catch(error => {
+      .catch((error) => {
         console.error('Error adding users:', error);
         this.isAdding = false;
-        alert('Error adding users. Please try again.');
+        const errorMessage = error?.error?.message || error?.message || 'Error adding users. Please try again.';
+        this.showToast('ERROR', errorMessage);
       });
   }
 

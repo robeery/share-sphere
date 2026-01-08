@@ -280,6 +280,58 @@
         </div>
       }
 
+      @if (toast.type === 'EDIT_SPHERE') {
+        <div class="popup-header">
+          <span class="title">✏️ {{ toast.title }}</span>
+        </div>
+        <div class="popup-body">
+          <label class="input-label">Sphere Name</label>
+          <input
+            type="text"
+            class="folder-input"
+            [(ngModel)]="toast.inputValue"
+            placeholder="Sphere name"
+          />
+          <label class="input-label">Description</label>
+          <textarea
+            class="folder-textarea"
+            [(ngModel)]="toast.inputValue2"
+            placeholder="Sphere description"
+            rows="3"
+          ></textarea>
+        </div>
+        <div class="popup-actions">
+          <button class="btn-cancel" (click)="cancelEditSphere()">Cancel</button>
+          <button class="btn-confirm-create" (click)="confirmEditSphere()" [disabled]="!toast.inputValue?.trim()">Save</button>
+        </div>
+      }
+
+      @if (toast.type === 'CONFIRM_DELETE_SPHERE') {
+        <div class="popup-header">
+          <span class="title">⚠️ {{ toast.title }}</span>
+        </div>
+        <div class="popup-body">
+          {{ toast.message }}
+        </div>
+        <div class="popup-actions">
+          <button class="btn-cancel" (click)="cancelEditSphere()">Cancel</button>
+          <button class="btn-confirm-delete" (click)="confirmDeleteSphere()">Delete Sphere</button>
+        </div>
+      }
+
+      @if (toast.type === 'CONFIRM_REMOVE_MEMBER') {
+        <div class="popup-header">
+          <span class="title">⚠️ {{ toast.title }}</span>
+        </div>
+        <div class="popup-body">
+          {{ toast.message }}
+        </div>
+        <div class="popup-actions">
+          <button class="btn-cancel" (click)="cancelRemoveMember()">Cancel</button>
+          <button class="btn-confirm-delete" (click)="confirmRemoveMember()">Remove Member</button>
+        </div>
+      }
+
       @if (toast.type === 'SUCCESS' || toast.type === 'ERROR') {
         <div class="popup-content-simple">
           <span class="icon">{{ toast.type === 'SUCCESS' ? '✅' : '❌' }}</span>
