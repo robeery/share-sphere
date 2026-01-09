@@ -13,6 +13,8 @@ import { Subject, debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
 })
 export class UserSearchComponent {
   @Input() sphereId?: number;
+  @Input() existingMemberIds: number[] = [];
+  @Input() currentUserEmail: string = '';
   @Output() userSelected = new EventEmitter<User>();
 
   searchQuery = '';
@@ -70,5 +72,17 @@ export class UserSearchComponent {
     setTimeout(() => {
       this.showResults = false;
     }, 200);
+  }
+
+  isCurrentUser(user: User): boolean {
+    return user.email.toLowerCase() === this.currentUserEmail.toLowerCase();
+  }
+
+  isExistingMember(user: User): boolean {
+    return this.existingMemberIds.includes(user.id);
+  }
+
+  canAddUser(user: User): boolean {
+    return !this.isCurrentUser(user) && !this.isExistingMember(user);
   }
 }

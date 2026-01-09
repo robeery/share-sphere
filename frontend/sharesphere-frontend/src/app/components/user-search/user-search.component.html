@@ -26,7 +26,7 @@
           <span>{{ searchResults.length }} user(s) found</span>
         </div>
         @for (user of searchResults; track user.id) {
-          <div class="result-item" (mousedown)="selectUser(user)">
+          <div class="result-item" [class.non-clickable]="!canAddUser(user)" (mousedown)="canAddUser(user) ? selectUser(user) : null">
             <div class="user-avatar">
               {{ user.firstName.charAt(0) }}{{ user.lastName.charAt(0) }}
             </div>
@@ -34,7 +34,13 @@
               <div class="user-name">{{ user.firstName }} {{ user.lastName }}</div>
               <div class="user-email">{{ user.email }}</div>
             </div>
-            <button class="add-btn" type="button">Add</button>
+            @if (canAddUser(user)) {
+              <button class="add-btn" type="button">Add</button>
+            } @else if (isCurrentUser(user)) {
+              <span class="status-label yourself">Yourself</span>
+            } @else if (isExistingMember(user)) {
+              <span class="status-label member">Already a member</span>
+            }
           </div>
         }
       </div>

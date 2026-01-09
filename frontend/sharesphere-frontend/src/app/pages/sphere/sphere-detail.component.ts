@@ -342,8 +342,11 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
     this.sphereService.removeMember(this.sphereId, memberId).subscribe({
       next: () => {
+        // Remove member from local list without full reload
+        if (this.sphere && this.sphere.members) {
+          this.sphere.members = this.sphere.members.filter(m => m.id !== memberId);
+        }
         this.showToast('SUCCESS', 'Member removed successfully!');
-        this.loadSphereDetails();
       },
       error: (error) => {
         const errorMessage = error.error?.message || error.message || 'Error removing member';
@@ -454,8 +457,12 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
 
     this.sphereService.updateSphere(this.sphereId, newName, newDescription).subscribe({
       next: () => {
+        // Update sphere data locally without full reload
+        if (this.sphere) {
+          this.sphere.name = newName;
+          this.sphere.description = newDescription;
+        }
         this.showToast('SUCCESS', 'Sphere updated successfully!');
-        this.loadSphereDetails();
       },
       error: (error) => {
         const errorMessage = error.error?.message || error.message || 'Error updating sphere';

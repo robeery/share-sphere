@@ -141,6 +141,14 @@
       color: white;
     }
   }
+
+  &.non-clickable {
+    cursor: default;
+
+    &:hover {
+      background: transparent;
+    }
+  }
 }
 
 .user-avatar {
@@ -192,6 +200,26 @@
   &:hover {
     background: #4CAF50;
     color: white;
+  }
+}
+
+.status-label {
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+
+  &.yourself {
+    background: #e3f2fd;
+    color: #1976d2;
+    border: 1px solid #90caf9;
+  }
+
+  &.member {
+    background: #f5f5f5;
+    color: #666;
+    border: 1px solid #e0e0e0;
   }
 }
 

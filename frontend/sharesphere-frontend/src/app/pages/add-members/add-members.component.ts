@@ -1,10 +1,11 @@
-import { Component, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, ChangeDetectorRef, NgZone, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UserSearchComponent } from '../../components/user-search/user-search.component';
 import { User, UserService } from '../../services/user.service';
 import { SphereService } from '../../services/sphere.service';
+import { AuthService } from '../../services/auth';
 
 interface ToastState {
   visible: boolean;
@@ -19,11 +20,13 @@ interface ToastState {
   templateUrl: './add-members.component.html',
   styleUrl: './add-members.component.scss'
 })
-export class AddMembersComponent {
+export class AddMembersComponent implements OnInit {
   sphereId?: number;
   sphereName = 'My Sphere';
   selectedUsers: User[] = [];
   addedUsers: User[] = [];
+  existingMemberIds: number[] = [];
+  currentUserEmail: string = '';
   emailInput = '';
   isAdding = false;
   toast: ToastState = {
@@ -37,12 +40,48 @@ export class AddMembersComponent {
     private router: Router,
     private userService: UserService,
     private sphereService: SphereService,
+    private authService: AuthService,
     private cdr: ChangeDetectorRef,
     private ngZone: NgZone
   ) {
     const id = this.route.snapshot.paramMap.get('id');
     if (id) {
       this.sphereId = parseInt(id, 10);
+    }
+  }
+
+  ngOnInit(): void {
+    // Get current user email
+    const userInfo = this.authService.getUserInfo();
+    if (userInfo && userInfo.email) {
+      this.currentUserEmail = userInfo.email.toLowerCase();
+    } else {
+      const storedUser = localStorage.getItem('user');
+      if (storedUser) {
+        try {
+          const parsed = JSON.parse(storedUser);
+          this.currentUserEmail = parsed.email?.toLowerCase() || '';
+        } catch (e) {}
+      }
+    }
+
+    // Load existing sphere members
+    if (this.sphereId) {
+      this.sphereService.getSphereDetail(this.sphereId).subscribe({
+        next: (sphere) => {
+          this.sphereName = sphere.name;
+          this.existingMemberIds = sphere.members.map(m => m.id);
+          this.addedUsers = sphere.members.map(m => ({
+            id: m.id,
+            email: m.email,
+            firstName: m.firstName,
+            lastName: m.lastName
+          }));
+        },
+        error: (error) => {
+          console.error('Error loading sphere details:', error);
+        }
+      });
     }
   }
 
