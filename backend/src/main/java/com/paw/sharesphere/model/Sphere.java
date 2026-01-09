@@ -45,6 +45,11 @@ public class Sphere {
     @EqualsAndHashCode.Exclude
     private Set<ActivityLog> activityLogs = new HashSet<>();
 
+    @OneToMany(mappedBy = "sphere", cascade = CascadeType.ALL, orphanRemoval = true)
+    @ToString.Exclude
+    @EqualsAndHashCode.Exclude
+    private Set<Folder> folders = new HashSet<>();
+
     @PrePersist
     protected void onCreate() {
         if (this.createdAt == null) {
