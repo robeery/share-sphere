@@ -1,0 +1,67 @@
+<div class="activity-page" (scroll)="onScroll($event)">
+  <div class="page-header">
+    <button class="back-btn" (click)="goBackToSphere()">← Back to Sphere</button>
+    <div class="header-title">
+      <h2>Activity History</h2>
+      <p>See what happened in this sphere.</p>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="state state-error">
+      <div class="error-title">Something went wrong</div>
+      <div class="error-msg">{{ errorMessage }}</div>
+      <button class="retry-btn" (click)="retry()">Retry</button>
+    </div>
+  } @else if (isLoading && items.length === 0) {
+    <div class="state state-loading">
+      <div class="spinner"></div>
+      <span>Loading activity…</span>
+      <div style="margin-top: 8px; font-size: 12px; opacity: 0.7;">
+        Debug: loading={{ isLoading }}, items={{ items.length }}
+      </div>
+    </div>
+  } @else if (!isLoading && items.length === 0) {
+    <div class="state state-empty">
+      No activity yet.
+    </div>
+  }
+
+  <div class="activity-list">
+    @for (item of items; track trackById($index, item)) {
+      <div class="activity-item">
+        <div class="dot"></div>
+
+        <div class="content">
+          <div class="line">
+            <span class="actor">{{ item.actorName || item.actorEmail || 'Someone' }}</span>
+            <span class="action">{{ getActionLabel(item) }}</span>
+            @if (getEntityLabel(item)) {
+              <span class="target">{{ getEntityLabel(item) }}</span>
+            }
+          </div>
+
+          <div class="meta">
+            <span class="when">{{ formatWhen(item.createdAt) }}</span>
+            @if (item.details) {
+              <span class="details">• {{ item.details }}</span>
+            }
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  @if (items.length > 0) {
+    <div class="footer">
+      @if (isLoading) {
+        <div class="footer-loading">
+          <div class="spinner small"></div>
+          <span>Loading more…</span>
+        </div>
+      } @else if (!hasMore) {
+        <div class="footer-end">You’ve reached the end.</div>
+      }
+    </div>
+  }
+</div>

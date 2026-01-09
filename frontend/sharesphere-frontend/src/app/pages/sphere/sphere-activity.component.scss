@@ -1,0 +1,144 @@
+@import '../../../styles/base/variables';
+
+.activity-page {
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: 10px;
+  background: white;
+}
+
+.page-header {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 16px;
+
+  .header-title {
+    h2 {
+      margin: 0;
+      font-size: 1.2rem;
+      color: $text-primary;
+    }
+
+    p {
+      margin: 4px 0 0;
+      color: $text-secondary;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+.back-btn {
+  border: 1px solid $border-color;
+  background: white;
+  border-radius: 6px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: $text-primary;
+  font-weight: 500;
+  &:hover { background: #f5f6f8; }
+}
+
+.activity-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.activity-item {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  background: #fff;
+
+  .dot {
+    width: 10px;
+    height: 10px;
+    margin-top: 5px;
+    border-radius: 50%;
+    background: $primary-color;
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: $text-primary;
+    font-size: 0.95rem;
+
+    .actor { font-weight: 600; }
+    .action { color: $text-secondary; }
+    .target { font-weight: 600; }
+  }
+
+  .meta {
+    margin-top: 4px;
+    color: $text-secondary;
+    font-size: 0.85rem;
+  }
+}
+
+.state {
+  border: 1px dashed $border-color;
+  border-radius: 10px;
+  padding: 16px;
+  color: $text-secondary;
+  background: #fff;
+  margin-bottom: 16px;
+}
+
+.state-error {
+  border-color: #ffccd5;
+  color: #b42318;
+
+  .error-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .retry-btn {
+    margin-top: 12px;
+    background: #091e42;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+  color: $text-secondary;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #e6e8ef;
+  border-top-color: $primary-color;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+.spinner.small {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+.footer-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpRequest, HttpEvent } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
 export interface Sphere {
   id: number;
@@ -38,6 +38,31 @@ export interface SphereDetail extends Sphere {
   }>;
 }
 
+export interface SphereActivityItem {
+  id?: number;
+  sphereId?: number;
+
+  // Normalized fields for UI
+  actorEmail?: string;
+  actorName?: string;
+  action?: string;
+  details?: string;
+  targetType?: string;
+  targetId?: number;
+  targetName?: string;
+  createdAt: string;
+}
+
+export interface SphereActivityPage {
+  items: SphereActivityItem[];
+  page: number;
+  size: number;
+  totalPages?: number;
+  totalElements?: number;
+  hasNext?: boolean;
+  hasPrevious?: boolean;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -58,6 +83,40 @@ export class SphereService {
 
   getSphereDetail(sphereId: number): Observable<SphereDetail> {
     return this.http.get<SphereDetail>(`${this.apiUrl}/${sphereId}`);
+  }
+
+  getSphereActivity(sphereId: number, page: number, size: number): Observable<SphereActivityPage> {
+    return this.http
+      .get<any>(`${this.apiUrl}/${sphereId}/activity?page=${page}&size=${size}`)
+      .pipe(
+        map((raw) => {
+          // Backend DTO: { activities, currentPage, totalPages, totalElements, hasNext, hasPrevious }
+          const maybeActivities = raw?.activities ?? raw?.items ?? raw?.content ?? raw;
+          const activities = Array.isArray(maybeActivities) ? maybeActivities : [];
+
+          const items: SphereActivityItem[] = activities.map((a: any) => ({
+            id: a?.id,
+            action: a?.activityType ?? a?.action,
+            details: a?.description ?? a?.details,
+            targetType: a?.entityType ?? a?.targetType,
+            targetId: a?.entityId ?? a?.targetId,
+            targetName: a?.entityName ?? a?.targetName,
+            actorEmail: a?.user?.email ?? a?.actorEmail,
+            actorName: a?.user ? `${a.user.firstName ?? ''} ${a.user.lastName ?? ''}`.trim() : undefined,
+            createdAt: a?.createdAt
+          }));
+
+          return {
+            items,
+            page: raw?.currentPage ?? raw?.number ?? raw?.page ?? page,
+            size: raw?.size ?? size,
+            totalPages: raw?.totalPages,
+            totalElements: raw?.totalElements,
+            hasNext: raw?.hasNext,
+            hasPrevious: raw?.hasPrevious
+          } as SphereActivityPage;
+        })
+      );
   }
 
   updateSphere(sphereId: number, name: string, description: string): Observable<Sphere> {
@@ -86,7 +145,7 @@ export class SphereService {
   uploadDocumentWithProgress(sphereId: number, file: File, folderId: number | null): Observable<HttpEvent<any>> {
     const formData = new FormData();
     formData.append('file', file);
-    
+
     let url = `${this.apiUrl}/${sphereId}/documents`;
     if (folderId) {
       url += `?folderId=${folderId}`;
@@ -100,4 +159,3 @@ export class SphereService {
     return this.http.request(req);
   }
 }
-

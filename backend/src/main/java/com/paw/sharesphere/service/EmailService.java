@@ -16,12 +16,12 @@ public class EmailService {
     public void sendInvitationEmail(String toEmail, String sphereName) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(toEmail);
-        message.setSubject("Ai fost invitat în ShareSphere!");
-        message.setText("Salut!\n\n" +
-                "Ai fost invitat sa te alături sferei '" + sphereName + "'.\n" +
-                "Momentan nu ai cont. Creeaza-ți unul aici pentru a accepta invitatia:\n\n" +
+        message.setSubject("You're invited to ShareSphere!");
+        message.setText("Hi!\n\n" +
+                "You've been invited to join the sphere '" + sphereName + "'.\n" +
+                "It looks like you don't have an account yet. Create one here to accept the invitation:\n\n" +
                 "http://localhost:4200/register\n\n" +
-                "O zi faină,\nEchipa ShareSphere");
+                "Best regards,\nThe ShareSphere Team");
 
         mailSender.send(message);
     }

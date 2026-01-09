@@ -7,6 +7,7 @@ import { MainLayoutComponent } from './layout/main-layout/main-layout.component'
 import { CreateSphereComponent } from './pages/sphere/create.sphere';
 import { SphereDetailComponent } from './pages/sphere/sphere-detail.component';
 import { AddMembersComponent } from './pages/add-members/add-members.component';
+import { SphereActivityComponent } from './pages/sphere/sphere-activity.component';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -39,6 +40,10 @@ export const routes: Routes = [
       {
         path: 'sphere/:id',
         component: SphereDetailComponent
+      },
+      {
+        path: 'sphere/:id/activity',
+        component: SphereActivityComponent
       },
       {
         path: 'sphere/:id/add-members',

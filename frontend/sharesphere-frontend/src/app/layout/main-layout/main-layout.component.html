@@ -59,7 +59,7 @@
       </div>
 
       <div class="header-right">
-        <button class="icon-btn" title="History">🕒</button>
+        <button class="icon-btn" title="History" *ngIf="isInSphereContext" (click)="goToActivity()">🕒</button>
         <button class="icon-btn" title="Members">👥</button>
         <button class="icon-btn" title="Settings">⚙️</button>
       </div>
