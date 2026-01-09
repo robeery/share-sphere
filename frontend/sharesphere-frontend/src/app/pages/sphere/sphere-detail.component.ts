@@ -40,7 +40,7 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   combinedItems: any[] = [];
   recentItems: any[] = [];
   currentFolderId: number | null = null;
-  breadcrumbs: { id: number | null; name: string }[] = [{ id: null, name: '' }];
+  breadcrumbs: { id: number | null; name: string }[] = [{ id: null, name: 'Main' }];
   isLoading = true;
   activeTab: 'overview' | 'members' | 'documents' = 'overview';
   private routeSubscription?: Subscription;

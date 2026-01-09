@@ -86,7 +86,16 @@ $bg-page: #f4f5f7;
     padding: 8px 0;
     cursor: pointer;
 
-    .arrow { font-size: 1.2rem; line-height: 0; }
+    .arrow {
+      font-size: 0.7rem;
+      line-height: 0;
+      transition: transform 0.2s ease;
+      display: inline-block;
+
+      &.expanded {
+        transform: rotate(90deg);
+      }
+    }
   }
 
   .nav-list {
@@ -172,22 +181,114 @@ $bg-page: #f4f5f7;
   }
 }
 
+.explorer-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  gap: 8px;
+
+  .loading-spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid $primary-blue;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  span {
+    font-size: 0.85rem;
+    color: $text-gray;
+  }
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
 .file-tree {
   list-style: none;
-  padding-left: 8px;
+  padding-left: 0;
+  margin: 0;
 
-  li {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px;
-    color: $text-dark;
-    font-size: 0.9rem;
-    cursor: pointer;
-    border-radius: 4px;
-    &:hover { background-color: #f0f2f5; }
+  .explorer-item {
+    margin: 0;
+    padding: 0;
 
-    .folder-icon { color: #ffab00; }
+    .item-content {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+
+      &:hover {
+        background-color: #f0f2f5;
+      }
+
+      &.sphere-root {
+        font-weight: 600;
+        color: $primary-blue;
+
+        .item-icon {
+          font-size: 1.1rem;
+        }
+      }
+
+      .expand-arrow {
+        font-size: 0.7rem;
+        width: 12px;
+        flex-shrink: 0;
+        color: $text-gray;
+        transition: transform 0.2s;
+      }
+
+      .item-icon {
+        font-size: 0.85rem;
+        flex-shrink: 0;
+      }
+
+      .item-name {
+        flex: 1;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: $text-dark;
+      }
+    }
+
+    &.nested {
+      .item-content {
+        padding-left: 24px;
+      }
+    }
+  }
+
+  // Direct children of sphere root
+  > .explorer-item > .nested-tree > .explorer-item .item-content {
+    padding-left: 16px;
+  }
+
+  // Second level nesting
+  > .explorer-item > .nested-tree > .explorer-item > .nested-tree > .explorer-item .item-content {
+    padding-left: 32px;
+  }
+
+  // Third level and beyond - max indentation
+  > .explorer-item > .nested-tree > .explorer-item > .nested-tree > .explorer-item > .nested-tree .item-content {
+    padding-left: 40px;
+  }
+
+  .nested-tree {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
   }
 }
 

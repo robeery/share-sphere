@@ -10,7 +10,7 @@
 
       <div class="nav-section">
         <button class="nav-toggle" (click)="toggleSpheres()">
-          <span class="arrow"></span> MY SPHERES
+          <span class="arrow" [class.expanded]="isSpheresExpanded">▶</span> MY SPHERES
         </button>
 
         <div class="nav-content" *ngIf="isSpheresExpanded">
@@ -28,17 +28,83 @@
 
       <div class="nav-section">
         <button class="nav-toggle" (click)="toggleExplorer()">
-          <span class="arrow"></span> EXPLORER
+          <span class="arrow" [class.expanded]="isExplorerExpanded">▶</span> EXPLORER
         </button>
 
         <div class="nav-content" *ngIf="isExplorerExpanded">
           <p style="padding: 10px; color: #aaa; font-size: 0.85rem;" *ngIf="!selectedSphere">
             Open a sphere to access file explorer
           </p>
-          <ul class="file-tree" *ngIf="selectedSphere">
-            <li *ngFor="let item of explorerItems">
-              <span class="folder-icon">📁</span> {{ item.name }}
-            </li>
+          <div class="explorer-loading" *ngIf="isExplorerLoading">
+            <div class="loading-spinner"></div>
+            <span>Loading...</span>
+          </div>
+          <ul class="file-tree" *ngIf="selectedSphere && !isExplorerLoading">
+            <ng-container *ngFor="let item of explorerItems">
+              <li class="explorer-item">
+                <div class="item-content sphere-root" (click)="item.id === -1 ? toggleFolder(item) : (item.type === 'FOLDER' ? toggleFolder(item) : onExplorerItemClick(item))">
+                  <span class="expand-arrow" *ngIf="item.type === 'FOLDER'">
+                    {{ item.isExpanded ? '▼' : '▶' }}
+                  </span>
+                  <span class="item-icon">{{ item.id === -1 ? '🌐' : (item.type === 'FOLDER' ? '📁' : getFileIcon(item.fileType)) }}</span>
+                  <span class="item-name">{{ item.name }}</span>
+                </div>
+
+                <!-- Nested children -->
+                <ul class="nested-tree" *ngIf="item.type === 'FOLDER' && item.isExpanded && item.children && item.children.length > 0">
+                  <ng-container *ngFor="let child of item.children">
+                    <li class="explorer-item nested">
+                      <div class="item-content" (click)="child.type === 'FOLDER' ? toggleFolder(child) : onExplorerItemClick(child)">
+                        <span class="expand-arrow" *ngIf="child.type === 'FOLDER'">
+                          {{ child.isExpanded ? '▼' : '▶' }}
+                        </span>
+                        <span class="item-icon">{{ child.type === 'FOLDER' ? '📁' : getFileIcon(child.fileType) }}</span>
+                        <span class="item-name">{{ child.name }}</span>
+                      </div>
+
+                      <!-- Nested children level 2 -->
+                      <ul class="nested-tree" *ngIf="child.type === 'FOLDER' && child.isExpanded && child.children && child.children.length > 0">
+                        <li *ngFor="let subchild of child.children" class="explorer-item nested">
+                          <div class="item-content" (click)="subchild.type === 'FOLDER' ? toggleFolder(subchild) : onExplorerItemClick(subchild)">
+                            <span class="expand-arrow" *ngIf="subchild.type === 'FOLDER'">
+                              {{ subchild.isExpanded ? '▼' : '▶' }}
+                            </span>
+                            <span class="item-icon">{{ subchild.type === 'FOLDER' ? '📁' : getFileIcon(subchild.fileType) }}</span>
+                            <span class="item-name">{{ subchild.name }}</span>
+                          </div>
+
+                          <!-- Nested children level 3+ (max depth reached, but still render) -->
+                          <ul class="nested-tree" *ngIf="subchild.type === 'FOLDER' && subchild.isExpanded && subchild.children && subchild.children.length > 0">
+                            <li *ngFor="let deepchild of subchild.children" class="explorer-item nested">
+                              <div class="item-content" (click)="deepchild.type === 'FOLDER' ? toggleFolder(deepchild) : onExplorerItemClick(deepchild)">
+                                <span class="expand-arrow" *ngIf="deepchild.type === 'FOLDER'">
+                                  {{ deepchild.isExpanded ? '▼' : '▶' }}
+                                </span>
+                                <span class="item-icon">{{ deepchild.type === 'FOLDER' ? '📁' : getFileIcon(deepchild.fileType) }}</span>
+                                <span class="item-name">{{ deepchild.name }}</span>
+                              </div>
+
+                              <!-- Nested children level 4+ -->
+                              <ul class="nested-tree" *ngIf="deepchild.type === 'FOLDER' && deepchild.isExpanded && deepchild.children && deepchild.children.length > 0">
+                                <li *ngFor="let verydeepchild of deepchild.children" class="explorer-item nested">
+                                  <div class="item-content" (click)="verydeepchild.type === 'FOLDER' ? toggleFolder(verydeepchild) : onExplorerItemClick(verydeepchild)">
+                                    <span class="expand-arrow" *ngIf="verydeepchild.type === 'FOLDER'">
+                                      {{ verydeepchild.isExpanded ? '▼' : '▶' }}
+                                    </span>
+                                    <span class="item-icon">{{ verydeepchild.type === 'FOLDER' ? '📁' : getFileIcon(verydeepchild.fileType) }}</span>
+                                    <span class="item-name">{{ verydeepchild.name }}</span>
+                                  </div>
+                                </li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ng-container>
+                </ul>
+              </li>
+            </ng-container>
           </ul>
         </div>
       </div>
