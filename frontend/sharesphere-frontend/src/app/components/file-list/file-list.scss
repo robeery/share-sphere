@@ -9,14 +9,14 @@ $accent: #4CAF50;
 $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 
 .paw-container {
-  background-color: $bg-main;
-  color: $text-primary;
+  background-color: var(--card-bg);
+  color: var(--text-primary);
   border-radius: 12px;
-  border: 1px solid $border-color;
+  border: 1px solid var(--border-color);
   font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   font-size: 0.95rem;
   width: 100%;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: var(--card-shadow);
   &.is-empty {
     border: none;
     box-shadow: none;
@@ -26,7 +26,7 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 }
 
 .empty-state {
-  color: #6b778c;
+  color: var(--text-secondary);
   font-style: italic;
   padding: 10px 0;
   text-align: center;
@@ -38,17 +38,17 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   gap: 15px;
   padding: 16px 24px;
   align-items: center;
-  border-bottom: 1px solid $border-color;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .header {
-  background-color: $bg-header;
-  color: $text-secondary;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 1.2px;
   text-transform: uppercase;
-  border-bottom: 2px solid #d0d0d0;
+  border-bottom: 2px solid var(--border-color);
 }
 
 .item {
@@ -56,7 +56,7 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   cursor: pointer;
 
   &:hover {
-    background-color: $bg-hover;
+    background-color: var(--hover-bg);
     transform: translateX(4px);
     border-left: 3px solid $accent;
   }
@@ -76,20 +76,20 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 
 .cell-name {
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .cell-type .badge {
-  background: #f5f5f5;
+  background: var(--bg-tertiary);
   padding: 5px 8px;
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #666;
-  border: 1px solid #e0e0e0;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
 
   &.folder {
     background: rgba(240, 173, 78, 0.2);
@@ -100,12 +100,12 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 
 .cell-size {
   font-family: 'Consolas', monospace;
-  color: $text-secondary;
+  color: var(--text-secondary);
   font-size: 0.85rem;
 }
 
 .cell-user, .cell-date {
-  color: $text-secondary;
+  color: var(--text-secondary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -118,9 +118,9 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 }
 
 .action-btn {
-  background: #f5f5f5;
-  border: 1px solid #e0e0e0;
-  color: $text-primary;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  color: var(--text-primary);
   width: 36px;
   height: 36px;
   border-radius: 50%;

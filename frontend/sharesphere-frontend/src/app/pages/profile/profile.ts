@@ -1,14 +1,16 @@
 import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { MfaSetupComponent } from '../../components/mfa-setup/mfa-setup';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  imports: [CommonModule, MfaSetupComponent],
+  imports: [CommonModule, FormsModule, MfaSetupComponent],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
@@ -17,6 +19,7 @@ export class ProfileComponent implements OnInit {
   private http = inject(HttpClient);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+  private themeService = inject(ThemeService);
   private apiUrl = 'http://localhost:8080/api/users';
 
   userInfo: any = null;
@@ -26,10 +29,16 @@ export class ProfileComponent implements OnInit {
     filesUploaded: 0
   };
 
+  isDarkMode = false;
+  showDarkModeDialog = false;
+
   ngOnInit() {
     console.log('ProfileComponent initialized - loading data');
     this.loadUserProfile();
     this.loadUserStats();
+
+    // Initialize dark mode state
+    this.isDarkMode = this.themeService.isDarkMode();
   }
 
   loadUserProfile() {
@@ -52,5 +61,24 @@ export class ProfileComponent implements OnInit {
 
   goToDashboard() {
     this.router.navigate(['/dashboard']);
+  }
+
+  onDarkModeToggle() {
+    if (this.isDarkMode) {
+      this.showDarkModeDialog = true;
+    } else {
+      // Disable dark mode immediately
+      this.themeService.disableDarkMode();
+    }
+  }
+
+  confirmDarkMode() {
+    this.themeService.enableDarkMode();
+    this.showDarkModeDialog = false;
+  }
+
+  cancelDarkMode() {
+    this.isDarkMode = false;
+    this.showDarkModeDialog = false;
   }
 }

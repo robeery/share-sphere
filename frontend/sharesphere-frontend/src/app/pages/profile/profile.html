@@ -70,5 +70,32 @@
       <app-mfa-setup></app-mfa-setup>
     </div>
 
+    <!-- Preferences Section -->
+    <div class="preferences-section">
+      <h2>Preferences</h2>
+      <div class="preference-item">
+        <div class="preference-info">
+          <h3>Dark Mode</h3>
+          <p>Enable dark mode for a better viewing experience in low light</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" [(ngModel)]="isDarkMode" (change)="onDarkModeToggle()">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Dark Mode Confirmation Dialog -->
+<div class="dialog-overlay" *ngIf="showDarkModeDialog" (click)="cancelDarkMode()">
+  <div class="dialog-content" (click)="$event.stopPropagation()">
+    <h3>Enable Dark Mode?</h3>
+    <p>Switch to dark mode for a more comfortable viewing experience in low-light environments. You can toggle it back anytime from this page.</p>
+    <div class="dialog-actions">
+      <button class="btn-cancel" (click)="cancelDarkMode()">Cancel</button>
+      <button class="btn-confirm" (click)="confirmDarkMode()">Enable Dark Mode</button>
+    </div>
   </div>
 </div>

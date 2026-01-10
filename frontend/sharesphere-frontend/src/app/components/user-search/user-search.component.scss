@@ -15,11 +15,13 @@
 .search-input {
   width: 100%;
   padding: 12px 45px 12px 40px;
-  border: 2px solid #e0e0e0;
+  border: 2px solid var(--input-border);
   border-radius: 8px;
   font-size: 14px;
   transition: all 0.3s ease;
   outline: none;
+  background: var(--input-bg);
+  color: var(--text-primary);
 
   &:focus {
     border-color: #4CAF50;
@@ -27,7 +29,7 @@
   }
 
   &::placeholder {
-    color: #999;
+    color: var(--text-tertiary);
   }
 }
 
@@ -37,7 +39,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 18px;
-  color: #666;
+  color: var(--text-secondary);
   pointer-events: none;
 }
 
@@ -48,7 +50,7 @@
   transform: translateY(-50%);
   width: 16px;
   height: 16px;
-  border: 2px solid #f3f3f3;
+  border: 2px solid var(--border-color);
   border-top: 2px solid #4CAF50;
   border-radius: 50%;
   animation: spin 0.8s linear infinite;
@@ -67,7 +69,7 @@
   background: none;
   border: none;
   font-size: 24px;
-  color: #999;
+  color: var(--text-tertiary);
   cursor: pointer;
   padding: 0;
   width: 24px;
@@ -79,8 +81,8 @@
   transition: all 0.2s;
 
   &:hover {
-    background: #f0f0f0;
-    color: #333;
+    background: var(--hover-bg);
+    color: var(--text-primary);
   }
 }
 
@@ -89,10 +91,10 @@
   top: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: white;
-  border: 1px solid #e0e0e0;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
   border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--card-shadow-hover);
   max-height: 400px;
   overflow-y: auto;
   z-index: 1000;
@@ -112,11 +114,11 @@
 
 .results-header {
   padding: 10px 16px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-color);
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   font-weight: 500;
-  background: #fafafa;
+  background: var(--bg-tertiary);
   border-radius: 8px 8px 0 0;
 }
 
@@ -127,14 +129,14 @@
   gap: 12px;
   cursor: pointer;
   transition: background 0.2s;
-  border-bottom: 1px solid #f5f5f5;
+  border-bottom: 1px solid var(--border-color);
 
   &:last-child {
     border-bottom: none;
   }
 
   &:hover {
-    background: #f9f9f9;
+    background: var(--hover-bg);
 
     .add-btn {
       background: #4CAF50;
@@ -173,13 +175,13 @@
 .user-name {
   font-weight: 500;
   font-size: 14px;
-  color: #333;
+  color: var(--text-primary);
   margin-bottom: 2px;
 }
 
 .user-email {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -188,7 +190,7 @@
 .add-btn {
   padding: 6px 16px;
   border: 1px solid #4CAF50;
-  background: white;
+  background: var(--card-bg);
   color: #4CAF50;
   border-radius: 6px;
   font-size: 12px;
@@ -217,16 +219,16 @@
   }
 
   &.member {
-    background: #f5f5f5;
-    color: #666;
-    border: 1px solid #e0e0e0;
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-color);
   }
 }
 
 .no-results {
   padding: 40px 20px;
   text-align: center;
-  color: #666;
+  color: var(--text-secondary);
 
   .no-results-icon {
     font-size: 48px;
@@ -239,12 +241,12 @@
     margin: 0 0 8px;
     font-size: 14px;
     font-weight: 500;
-    color: #333;
+    color: var(--text-primary);
   }
 
   small {
     font-size: 12px;
-    color: #999;
+    color: var(--text-tertiary);
   }
 }
 
@@ -257,7 +259,7 @@
 
   small {
     font-size: 12px;
-    color: #666;
+    color: var(--text-secondary);
   }
 }
 

@@ -2,10 +2,6 @@ $sidebar-width: 260px;
 $header-height: 64px;
 $primary-blue: #0052cc;
 $bg-active: #e6f0ff;
-$text-dark: #172b4d;
-$text-gray: #6b778c;
-$border-color: #dfe1e6;
-$bg-page: #f4f5f7;
 
 .layout-wrapper {
   display: flex;
@@ -13,14 +9,14 @@ $bg-page: #f4f5f7;
   width: 100vw;
   overflow: hidden;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background-color: $bg-page;
+  background-color: var(--bg-secondary);
 }
 
 .sidebar {
   width: $sidebar-width;
   min-width: $sidebar-width;;
-  background-color: white;
-  border-right: 1px solid $border-color;
+  background-color: var(--bg-primary);
+  border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
   z-index: 10;
@@ -50,7 +46,7 @@ $bg-page: #f4f5f7;
 
     .user-name {
       font-weight: 600;
-      color: $text-dark;
+      color: var(--text-primary);
       font-size: 1rem;
     }
   }
@@ -63,7 +59,7 @@ $bg-page: #f4f5f7;
 
   .sidebar-footer {
     padding: 24px;
-    background-color: white;
+    background-color: var(--bg-primary);
     flex-shrink: 0;
   }
 }
@@ -78,7 +74,7 @@ $bg-page: #f4f5f7;
     gap: 8px;
     background: none;
     border: none;
-    color: $text-gray;
+    color: var(--text-secondary);
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
@@ -111,12 +107,12 @@ $bg-page: #f4f5f7;
       border: none;
       background: transparent;
       border-radius: 4px;
-      color: $text-dark;
+      color: var(--text-primary);
       font-size: 0.95rem;
       cursor: pointer;
       transition: all 0.2s;
 
-      &:hover { background-color: #f0f2f5; }
+      &:hover { background-color: var(--hover-bg); }
 
       &.active {
         background-color: $bg-active;
@@ -131,10 +127,10 @@ $bg-page: #f4f5f7;
   width: 100%;
   margin-top: 8px;
   padding: 10px;
-  background: white;
-  border: 1px dashed $text-gray;
+  background: var(--bg-primary);
+  border: 1px dashed var(--text-secondary);
   border-radius: 4px;
-  color: $text-gray;
+  color: var(--text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -145,7 +141,7 @@ $bg-page: #f4f5f7;
   &:hover {
     border-color: $primary-blue;
     color: $primary-blue;
-    background-color: #fff;
+    background-color: var(--bg-primary);
   }
 }
 
@@ -200,7 +196,7 @@ $bg-page: #f4f5f7;
 
   span {
     font-size: 0.85rem;
-    color: $text-gray;
+    color: var(--text-secondary);
   }
 }
 
@@ -229,7 +225,7 @@ $bg-page: #f4f5f7;
       transition: background-color 0.2s;
 
       &:hover {
-        background-color: #f0f2f5;
+        background-color: var(--hover-bg);
       }
 
       &.sphere-root {
@@ -245,7 +241,7 @@ $bg-page: #f4f5f7;
         font-size: 0.7rem;
         width: 12px;
         flex-shrink: 0;
-        color: $text-gray;
+        color: var(--text-secondary);
         transition: transform 0.2s;
       }
 
@@ -259,7 +255,7 @@ $bg-page: #f4f5f7;
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
-        color: $text-dark;
+        color: var(--text-primary);
       }
     }
 
@@ -296,22 +292,22 @@ $bg-page: #f4f5f7;
   flex: 1;
   display: flex;
   flex-direction: column;
-  background-color: white;
+  background-color: var(--bg-primary);
 }
 
 .top-header {
   height: $header-height;
-  border-bottom: 1px solid $border-color;
+  border-bottom: 1px solid var(--border-color);
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  background: white;
+  background: var(--bg-primary);
 
   .header-left h1 {
     font-size: 1.1rem;
     font-weight: 500;
-    color: $text-dark;
+    color: var(--text-primary);
     margin: 0;
   }
 
@@ -327,13 +323,14 @@ $bg-page: #f4f5f7;
       input {
         width: 100%;
         padding: 8px 12px 8px 36px;
-        background-color: #f4f5f7;
+        background-color: var(--input-bg);
         border: 1px solid transparent;
         border-radius: 4px;
         font-size: 0.9rem;
+        color: var(--text-primary);
 
         &:focus {
-          background-color: white;
+          background-color: var(--bg-primary);
           border-color: $primary-blue;
           outline: none;
         }
@@ -344,7 +341,7 @@ $bg-page: #f4f5f7;
         left: 10px;
         top: 50%;
         transform: translateY(-50%);
-        color: $text-gray;
+        color: var(--text-secondary);
         font-size: 0.9rem;
       }
     }
@@ -372,7 +369,7 @@ $bg-page: #f4f5f7;
       }
 
       &:hover {
-        background-color: #f0f2f5;
+        background-color: var(--hover-bg);
 
         svg {
           stroke: #764ba2;
@@ -395,7 +392,7 @@ $bg-page: #f4f5f7;
 
 .page-container {
   flex: 1;
-  background-color: $bg-page;
+  background-color: var(--bg-secondary);
   padding: 24px;
   overflow-y: auto;
 }
