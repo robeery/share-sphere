@@ -1,6 +1,7 @@
 package com.paw.sharesphere.controller;
 
 import com.paw.sharesphere.dto.UserDto;
+import com.paw.sharesphere.dto.UserStatsDTO;
 import com.paw.sharesphere.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +36,12 @@ public class UserController {
     ) {
         userService.addUserToSphere(sphereId, userId, authentication.getName());
         return ResponseEntity.ok().build();
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<UserStatsDTO> getUserStats(Authentication authentication) {
+        UserStatsDTO stats = userService.getUserStats(authentication.getName());
+        return ResponseEntity.ok(stats);
     }
 }
 

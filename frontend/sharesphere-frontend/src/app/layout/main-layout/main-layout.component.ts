@@ -35,6 +35,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   // UI state
   isInSphereContext = false;
   currentSphereId: number | null = null;
+  pageTitle = 'Dashboard';
 
   explorerItems: Array<{
     name: string;
@@ -98,6 +99,13 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
       this.selectedSphere = null;
       this.explorerItems = [];
       this.lastLoadedSphereId = null;
+
+      // Set page title based on route
+      if (url.includes('/profile')) {
+        this.pageTitle = '';
+      } else {
+        this.pageTitle = 'Dashboard';
+      }
     }
   }
 
@@ -364,6 +372,18 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   goHome() {
     this.selectedSphere = null;
     this.router.navigate(['/dashboard']);
+  }
+
+  goToProfile() {
+    const currentUrl = this.router.url;
+    if (currentUrl === '/profile') {
+      // Force reload by navigating away and back
+      this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => {
+        this.router.navigate(['/profile']);
+      });
+    } else {
+      this.router.navigate(['/profile']);
+    }
   }
 
   goToActivity(): void {

@@ -3,12 +3,11 @@ import { OnInit, inject } from '@angular/core';
 import { SphereService, Sphere } from '../../services/sphere.service';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { MfaSetupComponent } from '../../components/mfa-setup/mfa-setup';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterLink, MfaSetupComponent],
+  imports: [CommonModule, RouterLink],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })

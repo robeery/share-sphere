@@ -1,12 +1,14 @@
 package com.paw.sharesphere.service;
 
 import com.paw.sharesphere.dto.UserDto;
+import com.paw.sharesphere.dto.UserStatsDTO;
 import com.paw.sharesphere.exception.BadRequestException;
 import com.paw.sharesphere.model.Sphere;
 import com.paw.sharesphere.model.SphereInvitation;
 import com.paw.sharesphere.model.SphereMember;
 import com.paw.sharesphere.model.User;
 import com.paw.sharesphere.model.enums.SphereRole;
+import com.paw.sharesphere.repository.DocumentRepository;
 import com.paw.sharesphere.repository.SphereInvitationRepository;
 import com.paw.sharesphere.repository.SphereRepository;
 import com.paw.sharesphere.repository.SphereMemberRepository;
@@ -27,6 +29,7 @@ public class UserService {
     private final SphereInvitationRepository invitationRepository;
     private final SphereMemberRepository sphereMemberRepository;
     private final SphereRepository sphereRepository;
+    private final DocumentRepository documentRepository;
 
     public boolean emailExists(String email) {
         return userRepository.findByEmail(email).isPresent();
@@ -116,6 +119,36 @@ public class UserService {
                 .build();
 
         sphereMemberRepository.save(newMembership);
+    }
+
+    @Transactional(readOnly = true)
+    public UserStatsDTO getUserStats(String userEmail) {
+        User user = userRepository.findByEmail(userEmail)
+                .orElseThrow(() -> new BadRequestException("User not found"));
+
+        // Count spheres where user is the owner
+        long spheresOwned = sphereMemberRepository.findAll().stream()
+                .filter(member -> member.getUser().getId().equals(user.getId()))
+                .filter(member -> member.getRole() == SphereRole.OWNER)
+                .count();
+
+        // Count total spheres user is a member of
+        long spheresMember = sphereMemberRepository.findAll().stream()
+                .filter(member -> member.getUser().getId().equals(user.getId()))
+                .count();
+
+        // Count files uploaded by user
+        // uploadedBy contains full name, so we need to match by constructing the name
+        String fullName = user.getFirstName() + " " + user.getLastName();
+        long filesUploaded = documentRepository.findAll().stream()
+                .filter(doc -> doc.getUploadedBy() != null && doc.getUploadedBy().equals(fullName))
+                .count();
+
+        return UserStatsDTO.builder()
+                .spheresOwned(spheresOwned)
+                .spheresMember(spheresMember)
+                .filesUploaded(filesUploaded)
+                .build();
     }
 }
 

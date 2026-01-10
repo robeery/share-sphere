@@ -1,7 +1,7 @@
 <div class="layout-wrapper">
 
   <aside class="sidebar">
-    <div class="user-profile" (click)="goHome()">
+    <div class="user-profile" (click)="goToProfile()">
       <div class="avatar-circle">{{ user.initials }}</div>
       <span class="user-name">{{ user.name }}</span>
     </div>
@@ -121,7 +121,7 @@
   <main class="main-content">
     <header class="top-header">
       <div class="header-left">
-        <h1>{{ selectedSphere ? selectedSphere.name + ' Sphere' : 'Dashboard' }}</h1>
+        <h1>{{ selectedSphere ? selectedSphere.name + ' Sphere' : pageTitle }}</h1>
       </div>
 
       <div class="header-right">

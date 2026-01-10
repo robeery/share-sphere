@@ -1,0 +1,74 @@
+<div class="profile-page">
+  <div class="profile-container">
+
+    <!-- Back Button -->
+    <button class="back-btn" (click)="goToDashboard()">
+      ← Back to Dashboard
+    </button>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+      <div class="avatar-large">
+        {{ userInfo?.firstName?.charAt(0)?.toUpperCase() }}{{ userInfo?.lastName?.charAt(0)?.toUpperCase() }}
+      </div>
+      <div class="profile-info">
+        <h1>{{ userInfo?.firstName }} {{ userInfo?.lastName }}</h1>
+        <p class="email">{{ userInfo?.email }}</p>
+      </div>
+    </div>
+
+    <!-- Account Information Section -->
+    <div class="info-section">
+      <h2>Account Information</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">First Name</span>
+          <span class="info-value">{{ userInfo?.firstName }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Last Name</span>
+          <span class="info-value">{{ userInfo?.lastName }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Email</span>
+          <span class="info-value">{{ userInfo?.email }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Section -->
+    <div class="stats-section">
+      <h2>Statistics</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">👑</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.spheresOwned }}</div>
+            <div class="stat-label">Spheres Owned</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌐</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.spheresMember }}</div>
+            <div class="stat-label">Spheres Joined</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📁</div>
+          <div class="stat-content">
+            <div class="stat-value">{{ stats.filesUploaded }}</div>
+            <div class="stat-label">Files Uploaded</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Two-Factor Authentication Section -->
+    <div class="mfa-section">
+      <h2>Security</h2>
+      <app-mfa-setup></app-mfa-setup>
+    </div>
+
+  </div>
+</div>

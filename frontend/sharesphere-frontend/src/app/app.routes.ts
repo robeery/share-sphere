@@ -8,6 +8,7 @@ import { CreateSphereComponent } from './pages/sphere/create.sphere';
 import { SphereDetailComponent } from './pages/sphere/sphere-detail.component';
 import { AddMembersComponent } from './pages/add-members/add-members.component';
 import { SphereActivityComponent } from './pages/sphere/sphere-activity.component';
+import { ProfileComponent } from './pages/profile/profile';
 import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
@@ -48,6 +49,10 @@ export const routes: Routes = [
       {
         path: 'sphere/:id/add-members',
         component: AddMembersComponent
+      },
+      {
+        path: 'profile',
+        component: ProfileComponent
       }
     ]
   },
