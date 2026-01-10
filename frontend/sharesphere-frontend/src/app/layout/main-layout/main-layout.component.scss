@@ -358,12 +358,26 @@ $bg-page: #f4f5f7;
     .icon-btn {
       background: none;
       border: none;
-      color: $text-gray;
+      color: #667eea;
       font-size: 1.1rem;
       cursor: pointer;
-      padding: 4px;
+      padding: 8px;
       border-radius: 4px;
-      &:hover { background-color: #f0f2f5; color: $text-dark; }
+      transition: all 0.2s;
+
+      svg {
+        display: block;
+        stroke: #667eea;
+        transition: stroke 0.2s;
+      }
+
+      &:hover {
+        background-color: #f0f2f5;
+
+        svg {
+          stroke: #764ba2;
+        }
+      }
     }
 
     .btn-upload-primary {
