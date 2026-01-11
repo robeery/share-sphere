@@ -8,6 +8,12 @@ import { DocumentService } from '../../services/document.service';
 import { filter, Subscription, forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 
+interface HelpState {
+  visible: boolean;
+  title: string;
+  content: string; 
+}
+
 @Component({
   selector: 'app-main-layout',
   standalone: true,
@@ -21,6 +27,12 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   user = {
     initials: '',
     name: ''
+  };
+
+   helpState: HelpState = {
+    visible: false,
+    title: 'How to use the app',
+    content: ''
   };
 
   isSpheresExpanded = true;
@@ -65,7 +77,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     this.navSub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
       .subscribe(() => this.syncRouteContext());
-
+    this.cdr.detectChanges();
     // Initial sync
     this.syncRouteContext();
   }
@@ -394,5 +406,49 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
 
   logout() {
     this.authService.logout();
+  }
+
+  openHelp(): void {
+    this.helpState.title = 'Help & About';
+    this.helpState.content = `
+      <div class="help-section">
+        <h3>🌐 Spheres</h3>
+        <p>Spheres are your main workspaces. You can create different spheres for different projects or teams.</p>
+      </div>
+      <div class="help-section">
+        <h3>📂 Explorer</h3>
+        <p>Use the sidebar Explorer to navigate through folders and files quickly without leaving the current page.</p>
+      </div>
+      <div class="help-section">
+        <h3>👥 Roles & Permissions</h3>
+        <ul>
+          <li><strong>Owner:</strong> Owns the sphere, remove people, edit and upload files.</li>
+          <li><strong>Admin:</strong> Can assign roles, remove people, edit and upload files.</li>
+          <li><strong>Editor:</strong> Can only upload and edit files.</li>
+          <li><strong>Viewer:</strong> Can only view and download files.</li>
+        </ul>
+      </div>
+      <div class="help-section">
+        <h3>🤝 About Us</h3>
+        <ul>
+          <li><strong>Grigoraș Robert:</strong> Team leader and fullstack (frontend oriented) developer.</li>
+          <li><strong>Macovei Răzvan:</strong> Fullstack (backend oriented) developer.</li>
+          <li><strong>Medina Pedro:</strong> Quality Assurance (QA) and Unit Testing engineer.</li>
+          <li><strong>Panaite Alexandru:</strong> Frontend and UI/UX developer.</li>
+          <li><strong>Popovici Luka:</strong> Backend and Cloud Infrastructure (AWS) developer.</li>
+        </ul>
+      </div>
+    `;
+    this.helpState.visible = true;
+  }
+
+  closeHelp(): void {
+    this.helpState.visible = false;
+  }
+
+  onBackdropClick(event: MouseEvent): void {
+    if ((event.target as HTMLElement).classList.contains('modal-backdrop')) {
+      this.closeHelp();
+    }
   }
 }

@@ -112,7 +112,7 @@
     <div class="sidebar-footer">
       <div>
         <button (click)="logout()" class="btn-logout">
-          Logout
+          Log Out
         </button>
       </div>
     </div>
@@ -138,6 +138,22 @@
       <router-outlet></router-outlet>
     </div>
 
-    <button class="btn-help">?</button>
+<button class="btn-help" (click)="openHelp()" title="Help">?</button>
   </main>
+</div>
+
+<div class="modal-backdrop" *ngIf="helpState.visible" (click)="onBackdropClick($event)">
+  <div class="modal-card">
+    <div class="modal-header">
+      <h2>{{ helpState.title }}</h2>
+      <button class="close-btn" (click)="closeHelp()">×</button>
+    </div>
+    
+    <div class="modal-body" [innerHTML]="helpState.content">
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-primary" (click)="closeHelp()">Got it</button>
+    </div>
+  </div>
 </div>

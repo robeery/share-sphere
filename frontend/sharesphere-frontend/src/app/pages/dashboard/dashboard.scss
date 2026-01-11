@@ -1,7 +1,7 @@
 @use 'sass:color';
 
-$primary: #007bff;
-$primary-dark: color.adjust($primary, $lightness: -10%);
+$primary: var(--primary-color);
+$primary-dark: color-mix(in srgb, var(--primary-color), black 10%);
 $danger: #c500fc;
 $success: #0008ff;
 $warning: #ffc107;
@@ -42,7 +42,7 @@ $border-radius: 8px;
   }
 
   .button-create {
-    background: $primary;
+    background: var(--gradient-primary);
     color: white;
     padding: 10px 20px;
     border-radius: 4px;
@@ -152,17 +152,32 @@ $border-radius: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 
+  &.owner {
+    background: #673AB7;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(103, 58, 183, 0.6);
+  }
+
   &.admin {
-    background-color: rgba($danger, 0.1);
-    color: $danger;
+    background: #FFC107;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(255, 193, 7, 0.6);
   }
+
   &.editor {
-    background-color: rgba($primary, 0.1);
-    color: $primary;
+    background: #2196F3;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(33, 150, 243, 0.6);
   }
+
   &.viewer {
-    background-color: rgba($success, 0.1);
-    color: $success;
+    background: #4CAF50;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
   }
 }
 

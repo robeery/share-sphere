@@ -157,8 +157,8 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: var(--gradient-primary);
+  color: var(--bg-primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -213,15 +213,15 @@
   flex-shrink: 0;
 
   &.yourself {
-    background: #e3f2fd;
-    color: #1976d2;
-    border: 1px solid #90caf9;
+    background: var(--bg-primary);
+    color: var(--primary-color);
+    border: 1px solid var(--primary-color);
   }
 
   &.member {
-    background: var(--bg-tertiary);
+    background: var(--bg-primary);
     color: var(--text-secondary);
-    border: 1px solid var(--border-color);
+    border: 1px solid var(--primary-color);
   }
 }
 
@@ -253,8 +253,8 @@
 .search-hint {
   margin-top: 8px;
   padding: 8px 12px;
-  background: #f0f7ff;
-  border-left: 3px solid #2196F3;
+  background: var(--bg-primary);
+  border-left: 3px solid var(--primary-color);
   border-radius: 4px;
 
   small {
@@ -269,15 +269,15 @@
 }
 
 .search-results::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--bg-primary);
   border-radius: 0 8px 8px 0;
 }
 
 .search-results::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: var(--bg-tertiary);
   border-radius: 3px;
 
   &:hover {
-    background: #a8a8a8;
+    background: var(--bg-secondary);
   }
 }

@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -7,25 +8,31 @@ import { BehaviorSubject } from 'rxjs';
 export class ThemeService {
   private darkModeSubject = new BehaviorSubject<boolean>(false);
   public darkMode$ = this.darkModeSubject.asObservable();
+  private platformId = inject(PLATFORM_ID);
 
   constructor() {
-    // Load saved preference
-    const savedMode = localStorage.getItem('darkMode');
-    if (savedMode === 'true') {
-      this.enableDarkMode();
+    if (isPlatformBrowser(this.platformId)) {
+      const savedMode = localStorage.getItem('darkMode');
+      if (savedMode === 'true') {
+        this.enableDarkMode();
+      }
     }
   }
 
   enableDarkMode() {
-    document.body.classList.add('dark-mode');
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.add('dark-mode');
+      localStorage.setItem('darkMode', 'true');
+    }
     this.darkModeSubject.next(true);
-    localStorage.setItem('darkMode', 'true');
   }
 
   disableDarkMode() {
-    document.body.classList.remove('dark-mode');
+    if (isPlatformBrowser(this.platformId)) {
+      document.body.classList.remove('dark-mode');
+      localStorage.setItem('darkMode', 'false');
+    }
     this.darkModeSubject.next(false);
-    localStorage.setItem('darkMode', 'false');
   }
 
   toggleDarkMode() {

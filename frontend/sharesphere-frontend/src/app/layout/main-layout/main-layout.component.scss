@@ -1,7 +1,8 @@
 $sidebar-width: 260px;
 $header-height: 64px;
-$primary-blue: #0052cc;
-$bg-active: #e6f0ff;
+$primary-blue: var(--primary-color);
+$bg-active: var(--bg-hover);
+$gradient: var(--gradient-primary);
 
 .layout-wrapper {
   display: flex;
@@ -33,15 +34,21 @@ $bg-active: #e6f0ff;
       width: 64px;
       height: 64px;
       border-radius: 50%;
-      background-color: $bg-active;
-      color: $primary-blue;
-      border: 2px solid $primary-blue;
+      background: $gradient;
+      color: white;
+      border: 2px solid $bg-active;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.5rem;
       font-weight: 600;
       margin-bottom: 12px;
+
+      &:hover {
+       transform: translateY(-1px);
+       box-shadow: 0 4px 10px $primary-blue;
+       border-color: $primary-blue;
+      }
     }
 
     .user-name {
@@ -355,7 +362,7 @@ $bg-active: #e6f0ff;
     .icon-btn {
       background: none;
       border: none;
-      color: #667eea;
+      color: $primary-blue;
       font-size: 1.1rem;
       cursor: pointer;
       padding: 8px;
@@ -364,7 +371,7 @@ $bg-active: #e6f0ff;
 
       svg {
         display: block;
-        stroke: #667eea;
+        stroke: $primary-blue;
         transition: stroke 0.2s;
       }
 
@@ -372,7 +379,7 @@ $bg-active: #e6f0ff;
         background-color: var(--hover-bg);
 
         svg {
-          stroke: #764ba2;
+          stroke: $primary-blue;
         }
       }
     }
@@ -398,16 +405,153 @@ $bg-active: #e6f0ff;
 }
 
 .btn-help {
-  position: absolute;
-  bottom: 24px;
-  right: 24px;
-  width: 32px;
-  height: 32px;
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
-  background-color: #091e42;
+  background: var(--gradient-primary);
   color: white;
   border: none;
+  font-size: 1.5rem;
   font-weight: bold;
   cursor: pointer;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  transition: transform 0.2s, box-shadow 0.2s;
+  z-index: 99;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(5px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-card {
+
+  background: var(--bg-primary); 
+  width: 90%;
+  max-width: 500px;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: slideUp 0.3s ease-out;
+  color: var(--text-primary); 
+}
+
+.modal-header {
+  padding: 20px 24px;
+  background-color: var(--bg-primary);
+  border-bottom: 1px solid var(--bg-secondary);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $primary-blue;
+  }
+
+  .close-btn {
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #a0aec0;
+    transition: color 0.2s;
+
+    &:hover {
+      color: #e53e3e;
+    }
+  }
+}
+
+.modal-body {
+  padding: 24px;
+  background-color: var(--bg-primary);
+  line-height: 1.6;
+  max-height: 60vh;
+  overflow-y: auto;
+
+  ::ng-deep .help-section {
+    margin-bottom: 20px;
+
+    h3 {
+      font-size: 1rem;
+      color: $primary-blue;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    p, ul {
+      margin: 0;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+    }
+
+    ul {
+      padding-left: 20px;
+      margin-top: 5px;
+      
+      li {
+        margin-bottom: 4px;
+      }
+    }
+  }
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  /* AICI: Fundal uniform */
+  background-color: var(--bg-primary);
+  /* AICI: Linie de demarcație vizibilă */
+  border-top: 1px solid var(--bg-secondary);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-primary {
+  background: var(--gradient-primary);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }

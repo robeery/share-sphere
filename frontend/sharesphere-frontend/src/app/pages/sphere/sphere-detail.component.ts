@@ -177,10 +177,11 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
   getRoleBadgeClass(role: string): string {
     switch (role) {
       case 'OWNER':
+        return 'badge-owner';
       case 'ADMIN':
         return 'badge-admin';  
       case 'EDITOR':
-        return 'badge-member';
+        return 'badge-editor';
       case 'VIEWER':
         return 'badge-viewer';
       default:

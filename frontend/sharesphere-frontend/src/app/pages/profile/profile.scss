@@ -35,7 +35,7 @@
   align-items: center;
   gap: 24px;
   padding: 32px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-primary);
   border-radius: 16px;
   color: white;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
@@ -44,8 +44,8 @@
     width: 120px;
     height: 120px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.2);
-    border: 3px solid rgba(255, 255, 255, 0.3);
+    background: var(--gradient-primary);
+    border: 3px solid white;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -59,7 +59,7 @@
       margin: 0 0 8px;
       font-size: 36px;
       font-weight: 700;
-      color: #333;
+      color: white;
     }
 
     .email {
@@ -212,7 +212,7 @@
     transition: all 0.2s;
 
     &:hover {
-      border-color: #667eea;
+      border-color: var(--primary-color);
       background: var(--hover-bg);
     }
 
@@ -249,7 +249,7 @@
     height: 0;
 
     &:checked + .slider {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: var(--gradient-primary);
     }
 
     &:checked + .slider:before {
@@ -345,7 +345,7 @@
       }
 
       &.btn-confirm {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: var(--gradient-primary);
         color: white;
 
         &:hover {

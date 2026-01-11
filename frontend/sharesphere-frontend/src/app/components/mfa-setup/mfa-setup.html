@@ -3,7 +3,9 @@
   <!-- ACTIVATED -->
   @if (isMfaEnabled) {
     <div class="status-card active">
-      <div class="icon">🛡️</div>
+      <div class="icon-container">
+        <img src="/locked.png" alt="Security Icon" class="status-icon">
+      </div>
       <h3>Account Secured</h3>
       <p>Two-Factor Authentication is currently enabled.</p>
     </div>
@@ -11,8 +13,10 @@
 
   <!-- INACTIVE (START BUTTON) -->
   @else {
-    <div class="status-card inactive">
-      <div class="icon">🔓</div>
+    <div class="status-card active">
+      <div class="icon-container">
+        <img src="/unlocked.png" alt="Security Icon" class="status-icon">
+      </div>
       <h3>Enhance Security</h3>
       <p>Protect your account with Two-Factor Authentication.</p>
 

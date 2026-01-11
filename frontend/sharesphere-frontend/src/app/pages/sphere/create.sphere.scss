@@ -1,7 +1,7 @@
 @use 'sass:color';
 
-$primary: #007bff;
-$bg-color: #f4f6f8;
+$primary: var(--primary-color);
+$bg-color: var(--bg-primary);
 $text-muted: #666;
 $danger: #dc3545;
 
@@ -83,8 +83,8 @@ $danger: #dc3545;
   }
 
   .btn-primary {
-    background: $primary;
-    color: white;
+    background: var(--gradient-primary);
+    color: var(--text-primary);
     border: none;
     padding: 12px 24px;
     border-radius: 6px;
@@ -93,7 +93,7 @@ $danger: #dc3545;
     font-weight: 600;
     transition: background 0.3s;
 
-    &:hover { background: color.adjust($primary, $lightness: -10%); }
-    &:disabled { background: #ccc; cursor: not-allowed; }
+    &:hover { background: color-mix(in srgb, var(--primary-color), black 10%); }
+    &:disabled { background: var(--bg-primary); cursor: not-allowed; }
   }
 }

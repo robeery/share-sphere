@@ -1,3 +1,6 @@
+$bg-active: var(--bg-hover);
+$gradient: var(--gradient-primary);
+
 .sphere-detail-page {
   max-width: 1400px;
   margin: 0 auto;
@@ -35,7 +38,7 @@
 
 // Header
 .sphere-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: $gradient;
   color: white;
   padding: 24px;
   border-radius: 16px;
@@ -52,8 +55,8 @@
 
 .back-btn {
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--gradient-primary);
+  border: 1px solid white;
   color: white;
   border-radius: 8px;
   font-size: 14px;
@@ -72,8 +75,8 @@
 
 .action-btn {
   padding: 8px 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: var(--gradient-primary);
+  border: 1px solid white;
   color: white;
   border-radius: 8px;
   font-size: 14px;
@@ -85,7 +88,7 @@
   }
 
   &.danger:hover {
-    background: rgba(244, 67, 54, 0.8);
+    background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
     border-color: #f44336;
   }
 }
@@ -97,15 +100,15 @@
 }
 
 .sphere-icon {
-  width: 80px;
-  height: 80px;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: var(--gradient-primary);
+  border: 2px solid white;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 36px;
+  font-size: 50px;
   font-weight: 700;
   color: white;
   flex-shrink: 0;
@@ -118,6 +121,7 @@
     margin: 0 0 8px;
     font-size: 32px;
     font-weight: 700;
+    color: white;
   }
 
   .description {
@@ -133,6 +137,7 @@
   flex-wrap: wrap;
   gap: 16px;
   align-items: center;
+  color: white;
 }
 
 .meta-item {
@@ -149,24 +154,32 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
    
-  &.badge-admin {
-    background: #FFC107; 
-    color: #000;
+  &.badge-owner {
+    background: #673AB7;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(103, 58, 183, 0.6);
   }
 
-  &.badge-member {
-    background: #2196F3; 
+  &.badge-admin {
+    background: #FFC107;
     color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(255, 193, 7, 0.6);
+  }
+
+  &.badge-editor {
+    background: #2196F3;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(33, 150, 243, 0.6);
   }
 
   &.badge-viewer {
-      background: #9E9E9E; 
-      color: white;
-    }
-   
-  &.badge-default {
-    background: #e0e0e0;
-    color: #333;
+    background: #4CAF50;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
   }
 }
 
@@ -286,7 +299,7 @@
 
 .view-all-btn {
   padding: 8px 18px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: $gradient;
   border: none;
   border-radius: 8px;
   font-size: 14px;
@@ -299,7 +312,7 @@
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-    background: linear-gradient(135deg, #5a6fd8 0%, #6a3f8f 100%);
+    background: $gradient;
   }
 }
 
@@ -393,7 +406,7 @@
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: $gradient;
   color: white;
   display: flex;
   align-items: center;
@@ -430,19 +443,32 @@
   font-weight: 600;
   flex-shrink: 0;
 
-  &.badge-admin {
-    background: #FFC107;
-    color: #000;
+  &.badge-owner {
+    background: #673AB7;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(103, 58, 183, 0.6);
   }
 
-  &.badge-member {
+  &.badge-admin {
+    background: #FFC107;
+    color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(255, 193, 7, 0.6);
+  }
+
+  &.badge-editor {
     background: #2196F3;
     color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(33, 150, 243, 0.6);
   }
 
   &.badge-viewer {
-    background: #9E9E9E;
+    background: #4CAF50;
     color: white;
+    font-weight: bold;
+    //box-shadow: 0 0 8px rgba(76, 175, 80, 0.6);
   }
 }
 
@@ -500,7 +526,7 @@
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: $gradient;
   color: white;
   display: flex;
   align-items: center;
@@ -588,12 +614,12 @@
   /* CHANGE ROLE BUTTON */
   &.role-btn {
     @extend %card-btn-base;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: $gradient;
     color: white;
     box-shadow: 0 2px 6px rgba(118, 75, 162, 0.25);
 
     &:hover {
-      background: linear-gradient(135deg, #5a6fd8 0%, #6a3f8f 100%);
+      background: $gradient;
       transform: translateY(-1px);
       box-shadow: 0 4px 10px rgba(118, 75, 162, 0.35);
     }
@@ -939,27 +965,30 @@
   transition: all 0.2s;
 
   &:hover {
-    background-color: #f4f5f7;
+    background-color: var(--bg-secondary);
+    color: white;
   }
 
   &.selected {
-    border-color: #0052cc;
-    background-color: #e9f2ff;
+    border-color: var(--primary-color);
+    background-color: var(--bg-secondary);
+    color: white;
   }
 
   input[type="radio"] {
-    accent-color: #0052cc;
+    accent-color: var(--primary-color);
     transform: scale(1.2);
   }
 
   .role-info {
     display: flex;
     flex-direction: column;
+    color: white;
   }
 
   .role-name {
     font-weight: 600;
-    color: #172b4d;
+    color: var(--text-primary);
     font-size: 0.9rem;
   }
 
@@ -969,7 +998,7 @@
   }
 }
 
-$primary-blue: #0052cc;
+$primary-blue: #2596be;
 $text-dark: #172b4d;
 $text-gray: #6b778c;
 $border-color: #dfe1e6;
@@ -1007,7 +1036,7 @@ $bg-page: #f4f5f7;
       text-overflow: ellipsis;
       max-width: 220px;
     }
-    .percentage { color: #0052cc; }
+    .percentage { color: var(--primary-color); }
   }
 
   .progress-bar-track {
@@ -1021,7 +1050,7 @@ $bg-page: #f4f5f7;
 
   .progress-bar-fill {
     height: 100%;
-    background-color: #0052cc;
+    background-color: var(--primary-color);
     transition: width 0.2s ease-in-out;
   }
 
@@ -1065,11 +1094,11 @@ $bg-page: #f4f5f7;
     }
 
     .btn-confirm-create {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: $gradient;
       color: white;
       transition: all 0.2s;
       &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #5a6fd8 0%, #6a3f8f 100%);
+        background: $gradient;
         transform: translateY(-1px);
       }
       &:disabled {
@@ -1091,7 +1120,7 @@ $bg-page: #f4f5f7;
 
     &:focus {
       outline: none;
-      border-color: #667eea;
+      border-color: var(--primary-color);
       box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
     }
 
@@ -1114,7 +1143,7 @@ $bg-page: #f4f5f7;
 
     &:focus {
       outline: none;
-      border-color: #667eea;
+      border-color: var(--primary-color);
       box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
     }
 
@@ -1178,7 +1207,7 @@ $bg-page: #f4f5f7;
     }
     &:focus {
       outline: none;
-      border-color: #0052cc;
+      border-color: var(--primary-color);
     }
   }
 }

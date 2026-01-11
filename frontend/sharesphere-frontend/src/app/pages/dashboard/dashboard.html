@@ -30,6 +30,7 @@
       <div class="card-header">
         <h3>{{ sphere.name }}</h3>
         <span class="badge"
+              [class.owner]="sphere.role === 'OWNER'"
               [class.admin]="sphere.role === 'ADMIN'"
               [class.editor]="sphere.role === 'EDITOR'"
               [class.viewer]="sphere.role === 'VIEWER'">

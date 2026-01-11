@@ -26,7 +26,7 @@
 }
 
 .page-header {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--gradient-primary);
   border-radius: 12px;
   padding: 32px;
   margin-bottom: 24px;
@@ -37,12 +37,12 @@
       margin: 0 0 8px;
       font-size: 28px;
       font-weight: 700;
-      color: white;
+      color: var(--text-primary);
     }
 
     p {
       margin: 0;
-      color: white;
+      color: var(--text-primary);
       font-size: 16px;
       opacity: 0.95;
     }

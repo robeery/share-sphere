@@ -23,10 +23,10 @@ html, body {
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  background-color: #f5f6f8;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
 }
 
-/* 3. Regula universală pentru cutii */
 *, *:before, *:after {
   box-sizing: inherit;
 }
@@ -82,7 +82,9 @@ body {
 
   --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --gradient-stat: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  --primary-color: #667eea;
 }
+
 
 // Dark Mode
 body.dark-mode {
@@ -109,12 +111,15 @@ body.dark-mode {
   --sidebar-bg: #1a1d23;
   --header-bg: #252932;
 
-  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-primary: linear-gradient(135deg, #2596be 0%, #00c8ff 100%);
   --gradient-stat: linear-gradient(135deg, #2a2e38 0%, #3a3f4b 100%);
+  --primary-color: #2596be;
 }
 
 // Apply theme colors globally with smooth transitions
 body {
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
