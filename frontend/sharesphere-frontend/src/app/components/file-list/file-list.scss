@@ -7,6 +7,7 @@ $text-secondary: #666666;
 $accent: #4CAF50;
 
 $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
+$grid-cols-mobile: 50px 1fr 90px; // Simplified for mobile view
 
 .paw-container {
   background-color: var(--card-bg);
@@ -39,16 +40,43 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   padding: 16px 24px;
   align-items: center;
   border-bottom: 1px solid var(--border-color);
+
+  @media (max-width: 768px) {
+    grid-template-columns: $grid-cols-mobile;
+    padding: 12px 10px; 
+    gap: 10px;
+  }
+}
+
+.cell-size, 
+.cell-user {
+  @media (max-width: 1024px) {
+    display: none !important;
+  }
+}
+
+.cell-type,
+.cell-date {
+  @media (max-width: 768px) {
+    display: none !important;
+  }
 }
 
 .header {
   background-color: var(--bg-tertiary);
   color: var(--text-secondary);
+  display: grid;
+  grid-template-columns: $grid-cols;
+  padding: 16px 24px;
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   border-bottom: 2px solid var(--border-color);
+
+  @media (max-width: 768px) {
+    display: none; 
+  }
 }
 
 .item {
@@ -80,6 +108,12 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+
+  @media (max-width: 768px) {
+    font-size: 0.9rem;
+    justify-content: flex-start;
+    text-align: left;
+  }
 }
 
 .cell-type .badge {
@@ -115,6 +149,15 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
   display: flex;
   justify-content: center;
   gap: 8px;
+
+  @media (max-width: 768px) {
+    gap: 4px;
+    
+    .action-btn {
+      width: 32px;
+      height: 32px;
+    }
+  }
 }
 
 .action-btn {

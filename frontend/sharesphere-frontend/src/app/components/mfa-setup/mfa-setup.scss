@@ -13,6 +13,11 @@ $success: #28a745;
   margin: 2rem auto;
   color: var(--text-primary);
   font-family: 'Segoe UI', sans-serif;
+
+  @media (max-width: 480px) {
+    width: 95%;
+    margin: 1rem auto;
+  }
 }
 
 .status-card, .setup-card {
@@ -27,6 +32,10 @@ $success: #28a745;
   flex-direction: column;
   align-items: center; 
   text-align: center;
+
+   @media (max-width: 480px) {
+    padding: 1.5rem 1rem;
+  }
 }
 
 .icon {
@@ -41,6 +50,11 @@ h3 {
 p {
   color: var(--text-secondary);
   margin-bottom: 1.5rem;
+
+   @media (max-width: 480px) {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
 }
 
 // QR Code Styling
@@ -55,16 +69,20 @@ p {
     width: 150px;
     height: 150px;
     display: block;
+    max-width: 100%;
+    height: auto;
   }
 }
 
 .manual-key {
   margin-bottom: 1.5rem;
   font-size: 0.85rem;
+  word-break: break-all; 
+
   code {
     display: block;
     background: var(--bg-tertiary);
-    padding: 5px;
+    padding: 8px;
     color: $accent;
     border-radius: 4px;
     font-family: monospace;
@@ -77,6 +95,7 @@ p {
   font-weight: 600;
   color: var(--text-primary);
   margin-bottom: 0.5rem;
+  width: 100%;
 }
 
 // Form Styling
@@ -85,6 +104,7 @@ p {
   gap: 10px;
   margin-bottom: 10px;
   align-items: stretch;
+  width: 100%;
 
   input {
     flex: 1;
@@ -116,17 +136,37 @@ p {
     &:disabled { opacity: 0.6; cursor: not-allowed; }
     &:hover:not(:disabled) { background: color.adjust($accent, $lightness: -5%); }
   }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    
+    input {
+      width: 100%;
+      height: 48px;
+    }
+    button {
+      width: 100%;
+      height: 48px;
+      margin-top: 5px;
+    }
+  }
 }
 
 .primary-btn {
   background: $accent;
   color: white;
   border: none;
-  padding: 10px 24px;
+  padding: 12px 24px;
   border-radius: 6px;
   font-size: 1rem;
   cursor: pointer;
   transition: all 0.2s;
+  width: 100%;
+  max-width: 200px;
+
+  @media (max-width: 480px) {
+    max-width: 100%;
+  }
 
   &:hover { transform: translateY(-2px); }
 }
@@ -138,10 +178,12 @@ p {
   text-decoration: underline;
   cursor: pointer;
   margin-top: 10px;
+  padding: 10px;
+  font-size: 0.9rem;
   &:hover { color: var(--text-primary); }
 }
 
-.error-msg { color: $danger; font-size: 0.9rem; }
+.error-msg { color: $danger; font-size: 0.9rem; margin-top: 5px; }
 
 // Loading Spinner
 .spinner {
@@ -163,6 +205,12 @@ p {
     height: 180px; 
     margin-left: auto;
     margin-right: auto;
+
+    @media (max-width: 480px) {
+      width: 100px;
+      height: 100px;
+      margin-bottom: 1rem;
+    }
   }
 
   .status-icon {

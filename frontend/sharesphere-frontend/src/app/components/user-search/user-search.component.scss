@@ -1,6 +1,10 @@
 .user-search {
   width: 100%;
   max-width: 600px;
+  
+  @media (max-width: 480px) {
+    max-width: 100%;
+  }
 }
 
 .search-container {
@@ -31,6 +35,11 @@
   &::placeholder {
     color: var(--text-tertiary);
   }
+
+  @media (max-width: 480px) {
+    font-size: 16px;
+    padding: 10px 35px 10px 35px;
+  }
 }
 
 .search-icon {
@@ -41,6 +50,11 @@
   font-size: 18px;
   color: var(--text-secondary);
   pointer-events: none;
+
+  @media (max-width: 480px) {
+    left: 10px;
+    font-size: 16px;
+  }
 }
 
 .loading-spinner {
@@ -84,6 +98,10 @@
     background: var(--hover-bg);
     color: var(--text-primary);
   }
+
+  @media (max-width: 480px) {
+    right: 10px;
+  }
 }
 
 .search-results {
@@ -99,6 +117,10 @@
   overflow-y: auto;
   z-index: 1000;
   animation: slideDown 0.2s ease;
+  
+  @media (max-width: 480px) {
+    max-height: 50vh;
+  }
 }
 
 @keyframes slideDown {
@@ -110,6 +132,7 @@
     opacity: 1;
     transform: translateY(0);
   }
+
 }
 
 .results-header {
@@ -151,6 +174,11 @@
       background: transparent;
     }
   }
+
+  @media (max-width: 480px) {
+    padding: 10px 12px;
+    gap: 8px;
+  }
 }
 
 .user-avatar {
@@ -165,6 +193,12 @@
   font-weight: 600;
   font-size: 14px;
   flex-shrink: 0;
+
+  @media (max-width: 480px) {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
 }
 
 .user-info {
@@ -203,6 +237,11 @@
     background: #4CAF50;
     color: white;
   }
+
+   @media (max-width: 480px) {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
 }
 
 .status-label {
@@ -222,6 +261,11 @@
     background: var(--bg-primary);
     color: var(--text-secondary);
     border: 1px solid var(--primary-color);
+  }
+
+  @media (max-width: 480px) {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 }
 

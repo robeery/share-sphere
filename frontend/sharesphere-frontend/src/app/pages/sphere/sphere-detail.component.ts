@@ -593,7 +593,7 @@ export class SphereDetailComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.toast.visible = false;
         this.cdr.detectChanges();
-      }, 3000);
+      }, 1500);
     }
   }
 
