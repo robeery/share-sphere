@@ -10,7 +10,7 @@ $grid-cols: 60px minmax(250px, 4fr) 100px 100px minmax(150px, 2fr) 130px 80px;
 $grid-cols-mobile: 50px 1fr 90px; // Simplified for mobile view
 
 .paw-container {
-  background-color: var(--card-bg);
+  background-color: var(--gradient-stat);
   color: var(--text-primary);
   border-radius: 12px;
   border: 1px solid var(--border-color);
@@ -63,7 +63,7 @@ $grid-cols-mobile: 50px 1fr 90px; // Simplified for mobile view
 }
 
 .header {
-  background-color: var(--bg-tertiary);
+  background-color: var(--gradient-stat);
   color: var(--text-secondary);
   display: grid;
   grid-template-columns: $grid-cols;

@@ -77,8 +77,9 @@ $danger: #dc3545;
   margin-top: 1rem;
 
   &:hover {
-    background: color-mix(in srgb, var(--primary-color), black 10%);
-  }
+      transform: translateY(-4px);
+      box-shadow: var(--gradient-primary);
+    }
 }
 
 .footer-link {

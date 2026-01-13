@@ -16,7 +16,7 @@ $gradient: var(--gradient-primary);
 .sidebar {
   width: $sidebar-width;
   min-width: $sidebar-width;;
-  background-color: var(--bg-primary);
+  background-color: var(--gradient-stat);
   border-right: 1px solid var(--border-color);
   display: flex;
   flex-direction: column;
@@ -45,9 +45,8 @@ $gradient: var(--gradient-primary);
       margin-bottom: 12px;
 
       &:hover {
-       transform: translateY(-1px);
+       transform: translateY(-4px);
        box-shadow: 0 4px 10px $primary-blue;
-       border-color: $primary-blue;
       }
     }
 
@@ -160,6 +159,7 @@ $gradient: var(--gradient-primary);
   font-size: 0.9rem;
 
   &:hover {
+    transform: translateY(-4px);
     border-color: $primary-blue;
     color: $primary-blue;
     background-color: var(--bg-primary);
@@ -187,7 +187,7 @@ $gradient: var(--gradient-primary);
 
   &:hover {
     background: linear-gradient(135deg, #ff5252 0%, #e84a5f 100%);
-    transform: translateY(-1px);
+    transform: translateY(-4px);
     box-shadow: 0 4px 10px rgba(238, 90, 111, 0.35);
     color: white;
   }
@@ -323,7 +323,7 @@ $gradient: var(--gradient-primary);
   align-items: center;
   justify-content: space-between;
   padding: 0 24px;
-  background: var(--bg-primary);
+  background: var(--gradient-stat);
 
   .header-left h1 {
     font-size: 1.1rem;
@@ -376,8 +376,6 @@ $gradient: var(--gradient-primary);
         display: flex;
         align-items: center;
         gap: 8px;
-        
-        /* AICI E SCHIMBAREA PENTRU CENTRARE */
         position: absolute;
         left: 50%;
         transform: translateX(-50%);
@@ -385,8 +383,6 @@ $gradient: var(--gradient-primary);
         z-index: 20;
         margin: 0;
         box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        /* ---------------------------------- */
-
         padding: 6px 16px;
         background: var(--bg-primary); 
         border: 1px solid var(--border-color);
@@ -440,7 +436,7 @@ $gradient: var(--gradient-primary);
       }
 
       &:hover {
-        background-color: var(--hover-bg);
+        transform: translateY(-4px);
 
         svg {
           stroke: $primary-blue;
@@ -512,7 +508,7 @@ $gradient: var(--gradient-primary);
   z-index: 99;
 
   &:hover {
-    transform: translateY(-2px);
+    transform: translateY(-4px);
     box-shadow: 0 6px 20px rgba(0,0,0,0.3);
   }
 
@@ -626,9 +622,7 @@ $gradient: var(--gradient-primary);
 
 .modal-footer {
   padding: 16px 24px;
-  /* AICI: Fundal uniform */
   background-color: var(--bg-primary);
-  /* AICI: Linie de demarcație vizibilă */
   border-top: 1px solid var(--bg-secondary);
   display: flex;
   justify-content: flex-end;

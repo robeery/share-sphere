@@ -100,11 +100,17 @@
 
   <!-- Toast Notification -->
   @if (toast.visible) {
-    <div class="toast-popup" [class.error-mode]="toast.type === 'ERROR'">
-      <div class="popup-content-simple">
-        <span class="icon">{{ toast.type === 'SUCCESS' ? '✅' : '❌' }}</span>
-        <span class="message">{{ toast.title }}</span>
+  <div class="toast-backdrop" (click)="toast.visible = false">
+    
+    <div class="toast-card" 
+         [class.error-mode]="toast.type === 'ERROR'" 
+         (click)="$event.stopPropagation()"> <div class="popup-content-simple">
+        <span class="icon">
+          {{ toast.type === 'SUCCESS' ? '✅' : '❌' }}
+        </span>
+        
+        <span class="message-text">{{ toast.title }}</span>
       </div>
     </div>
-  }
-</div>
+  </div>
+}

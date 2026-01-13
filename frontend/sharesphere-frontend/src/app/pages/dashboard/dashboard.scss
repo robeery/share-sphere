@@ -49,10 +49,10 @@ $border-radius: 8px;
     text-decoration: none;
     font-weight: 500;
     transition: background 0.3s;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
 
     &:hover {
-      background: $primary-dark;
+      transform: translateY(-3px);
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
     }
   }
 }

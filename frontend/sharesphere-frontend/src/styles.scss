@@ -83,6 +83,7 @@ body {
   --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --gradient-stat: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
   --primary-color: #667eea;
+  --color-hue: invert(53%) sepia(19%) saturate(1286%) hue-rotate(196deg) brightness(93%) contrast(91%);
 }
 
 
@@ -114,6 +115,7 @@ body.dark-mode {
   --gradient-primary: linear-gradient(135deg, #2596be 0%, #00c8ff 100%);
   --gradient-stat: linear-gradient(135deg, #2a2e38 0%, #3a3f4b 100%);
   --primary-color: #2596be;
+  --color-hue: invert(48%) sepia(93%) saturate(366%) hue-rotate(148deg) brightness(92%) contrast(93%);
 }
 
 // Apply theme colors globally with smooth transitions
@@ -123,3 +125,8 @@ body {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.img-dynamic {
+
+  filter: brightness(0) saturate(100%) var(--color-hue);  
+  transition: filter 0.3s ease;
+}

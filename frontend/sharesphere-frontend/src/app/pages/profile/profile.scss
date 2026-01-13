@@ -13,7 +13,7 @@
 // Back Button
 .back-btn {
   padding: 10px 20px;
-  background: var(--card-bg);
+  background: var(--gradient-stat);
   border: 1px solid var(--border-color);
   border-radius: 8px;
   font-size: 14px;
@@ -39,6 +39,11 @@
   border-radius: 16px;
   color: white;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+
+  &:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--gradient-primary);
+    }
 
   .avatar-large {
     width: 120px;
@@ -186,6 +191,7 @@
     font-weight: 600;
     color: var(--text-primary);
   }
+  
 }
 
 // Preferences Section
@@ -210,10 +216,13 @@
     border: 1px solid var(--border-color);
     border-radius: 8px;
     transition: all 0.2s;
+    background: var(--gradient-stat);
 
     &:hover {
       border-color: var(--primary-color);
-      background: var(--hover-bg);
+      background: var(--gradient-stat);
+      transform: translateY(-4px);
+      box-shadow: var(--card-shadow-hover);
     }
 
     .preference-info {
@@ -386,6 +395,7 @@
     width: 100%;
     text-align: center;
     box-sizing: border-box;
+    background: var(--gradient-stat);
   }
 
   .profile-header {

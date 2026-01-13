@@ -84,7 +84,7 @@ $danger: #dc3545;
 
   .btn-primary {
     background: var(--gradient-primary);
-    color: var(--text-primary);
+    color: white;
     border: none;
     padding: 12px 24px;
     border-radius: 6px;
@@ -94,6 +94,6 @@ $danger: #dc3545;
     transition: background 0.3s;
 
     &:hover { background: color-mix(in srgb, var(--primary-color), black 10%); }
-    &:disabled { background: var(--bg-primary); cursor: not-allowed; }
+    &:disabled { background: color-mix(in srgb, var(--primary-color), black 10%); cursor: not-allowed; }
   }
 }

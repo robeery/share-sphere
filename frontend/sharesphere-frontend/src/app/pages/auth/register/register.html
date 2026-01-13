@@ -3,7 +3,7 @@
     <div class="header">
       <h2>SHARESPHERE</h2>
       <div style="display: flex; justify-content: center; margin: 10px 0;">
-        <img src="/logo.png" alt="ShareSphere Logo" width="100">
+        <img src="/ss.png" class="img-dynamic" alt="ShareSphere Logo" width="100">
       </div>
       <p>Create a new account</p>
     </div>
@@ -13,7 +13,7 @@
       <!-- First Name -->
       <div class="form-group">
         <label>First Name</label>
-        <input type="text" formControlName="firstName" placeholder="Jacques"
+        <input type="text" formControlName="firstName" placeholder="Jordan"
                [class.error]="f['firstName'].invalid && (f['firstName'].touched || isSubmitted)">
         
         <div *ngIf="f['firstName'].invalid && (f['firstName'].touched || isSubmitted)" class="error-msg">
@@ -24,7 +24,7 @@
             <!-- Last Name -->
       <div class="form-group">
         <label>Last Name</label>
-        <input type="text" formControlName="lastName" placeholder="Webster"
+        <input type="text" formControlName="lastName" placeholder="Carter"
                [class.error]="f['lastName'].invalid && (f['lastName'].touched || isSubmitted)">
         
         <div *ngIf="f['lastName'].invalid && (f['lastName'].touched || isSubmitted)" class="error-msg">
@@ -35,7 +35,7 @@
       <!-- Email -->
       <div class="form-group">
         <label>Email</label>
-        <input type="email" formControlName="email" placeholder="jacques@example.com"
+        <input type="email" formControlName="email" placeholder="jcarter@gmail.com"
                [class.error]="f['email'].invalid && (f['email'].touched || isSubmitted)">
         
         <div *ngIf="f['email'].invalid && (f['email'].touched || isSubmitted)" class="error-msg">

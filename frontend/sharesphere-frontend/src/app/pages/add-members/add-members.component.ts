@@ -96,7 +96,7 @@ export class AddMembersComponent implements OnInit {
         this.toast.visible = false;
         this.cdr.detectChanges();
       });
-    }, 3000);
+    }, 1500);
   }
 
   onUserSelected(user: User): void {

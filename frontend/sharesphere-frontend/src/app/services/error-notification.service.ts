@@ -10,7 +10,6 @@ export interface ErrorNotification {
 
 
  //Error Notification Service
- //serviciu centralizat pentru manageriere si display mesaje de eroare
 @Injectable({
   providedIn: 'root'
 })
