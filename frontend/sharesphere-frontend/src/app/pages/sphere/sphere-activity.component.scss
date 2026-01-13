@@ -151,3 +151,41 @@
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+@media (max-width: 768px) {
+  .activity-page {
+    padding: 12px;
+    border-radius: 0;
+  }
+
+  .back-btn {
+    width: 100%;
+    text-align: center;
+    box-sizing: border-box;
+    padding: 12px;
+  }
+
+  .page-header {
+    padding: 20px 16px;
+    margin-bottom: 16px;
+
+    .header-content {
+      h2 {
+        font-size: 22px;
+      }
+
+      p {
+        font-size: 14px;
+      }
+    }
+  }
+
+  .activity-item {
+    padding: 10px;
+    gap: 8px;
+
+    .line {
+      font-size: 0.85rem;
+    }
+  }
+}

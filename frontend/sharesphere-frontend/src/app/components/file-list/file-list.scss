@@ -105,9 +105,13 @@ $grid-cols-mobile: 50px 1fr 90px; // Simplified for mobile view
 .cell-name {
   font-weight: 600;
   color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  word-break: break-word;
+  line-height: 1.4;
+  justify-content: flex-start !important;
+  align-items: center;
 
   @media (max-width: 768px) {
     font-size: 0.9rem;
@@ -193,7 +197,6 @@ $grid-cols-mobile: 50px 1fr 90px; // Simplified for mobile view
 .cell-user,
 .cell-name,
 .cell-date {
-  display: flex;
   justify-content: center;
   align-items: center;
   text-align: center;

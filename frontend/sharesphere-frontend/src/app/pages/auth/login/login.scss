@@ -131,3 +131,32 @@ $danger: #dc3545;
     color: var(--text-primary);
   }
 }
+
+@media (max-width: 480px) {
+  .login-container {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 60px;
+    background-color: var(--bg-secondary);
+  }
+
+  .card {
+    padding: 24px 20px;
+    width: 100%;
+    box-shadow: none;
+    border: none;
+  }
+
+  .header {
+    margin-bottom: 1.5rem;
+    
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+
+  .footer-link {
+    margin-top: 2rem;
+    padding-bottom: 20px;
+  }
+}

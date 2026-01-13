@@ -92,3 +92,35 @@ $danger: #dc3545;
     &:hover { text-decoration: underline; }
   }
 }
+
+@media (max-width: 480px) {
+  .register-container {
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 40px;
+    height: auto;
+  }
+
+  .card {
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
+    border: none;
+    background: transparent;
+  }
+
+  .header {
+    margin-bottom: 1.5rem;
+    
+    h2 {
+      font-size: 1.5rem;
+    }
+  }
+
+  .form-group {
+    input {
+      font-size: 16px;
+    }
+  }
+}
