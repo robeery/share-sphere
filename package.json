@@ -3,5 +3,14 @@
     "@fortawesome/angular-fontawesome": "^4.0.0",
     "@fortawesome/fontawesome-svg-core": "^7.1.0",
     "@fortawesome/free-solid-svg-icons": "^7.1.0"
+  },
+  "scripts": {
+    "ss:start": "npm --prefix launcher run start",
+    "ss:stop": "npm --prefix launcher run stop",
+    "ss:logs": "npm --prefix launcher run logs",
+    "ss:status": "npm --prefix launcher run status",
+    "ss:electron": "npm --prefix launcher run electron:dev",
+    "ss:dist:win": "npm --prefix launcher run dist:win",
+    "ss:dist:linux": "npm --prefix launcher run dist:linux"
   }
 }

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { ApiConfigService } from './api-config.service';
 
 export interface User {
   id: number;
@@ -14,7 +15,11 @@ export interface User {
 })
 export class UserService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:8080/api/users';
+  private apiConfig = inject(ApiConfigService);
+
+  private get apiUrl(): string {
+    return this.apiConfig.api('/api/users');
+  }
 
   // Search users by email or username
   searchUsers(query: string): Observable<User[]> {

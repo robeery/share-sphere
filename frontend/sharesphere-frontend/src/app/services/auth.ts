@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { Router } from '@angular/router';
 import { TokenStorageService } from './token-storage.service';
+import { ApiConfigService } from './api-config.service';
 
 // --- 1. NEW INTERFACES (Added here at the top) ---
 export interface MfaSetupResponse {
@@ -17,7 +18,11 @@ export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
   private tokenStorage = inject(TokenStorageService);
-  private apiUrl = 'http://localhost:8080/api/auth';
+  private apiConfig = inject(ApiConfigService);
+
+  private get apiUrl(): string {
+    return this.apiConfig.api('/api/auth');
+  }
 
   // 1. REGISTER
   register(userData: any): Observable<any> {

@@ -91,7 +91,9 @@ export class MfaSetupComponent implements OnInit {
       error: () => {
         this.isLoading = false;
         this.errorMessage = 'Invalid code. Check Google Authenticator and try again.';
-        this.verifyForm.reset();
+        this.verifyForm.reset({ code: '' });
+        this.verifyForm.markAsPristine();
+        this.verifyForm.markAsUntouched();
         this.cdr.detectChanges();
       }
     });

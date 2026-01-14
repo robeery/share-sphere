@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpRequest, HttpEvent } from '@angular/common/http';
 import { Observable, map } from 'rxjs';
+import { ApiConfigService } from './api-config.service';
 
 export interface Sphere {
   id: number;
@@ -67,10 +68,12 @@ export interface SphereActivityPage {
   providedIn: 'root'
 })
 export class SphereService {
-
   private http = inject(HttpClient);
+  private apiConfig = inject(ApiConfigService);
 
-  private apiUrl = 'http://localhost:8080/api/spheres';
+  private get apiUrl(): string {
+    return this.apiConfig.api('/api/spheres');
+  }
 
   getMySpheres(): Observable<Sphere[]> {
     return this.http.get<Sphere[]>(this.apiUrl);

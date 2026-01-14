@@ -1,0 +1,71 @@
+{
+  "name": "sharesphere-launcher",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ShareSphere desktop launcher (starts docker compose and opens the UI)",
+  "main": "dist/electron/main.js",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && node dist/src/launcher.js start",
+    "stop": "npm run build && node dist/src/launcher.js stop",
+    "logs": "npm run build && node dist/src/launcher.js logs",
+    "status": "npm run build && node dist/src/launcher.js status",
+    "electron:dev": "npm run build && electron .",
+    "dist:win": "set CSC_IDENTITY_AUTO_DISCOVERY=false&& npm run build && electron-builder --win --x64",
+    "dist:linux": "npm run build && electron-builder --linux AppImage",
+    "dist": "npm run build && electron-builder"
+  },
+  "dependencies": {
+    "execa": "^9.6.0",
+    "open": "^11.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.8",
+    "electron": "^39.2.7",
+    "electron-builder": "^26.0.12",
+    "electron-icon-builder": "^2.0.1",
+    "png-to-ico": "^3.0.1",
+    "tsx": "^4.20.3",
+    "typescript": "^5.9.2"
+  },
+  "build": {
+    "appId": "com.paw.sharesphere",
+    "productName": "ShareSphere",
+    "forceCodeSigning": false,
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "package.json",
+      "resources/**"
+    ],
+    "asar": true,
+    "win": {
+      "icon": "resources/win-icon.png",
+      "verifyUpdateCodeSignature": false,
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "icon": "resources/icon.png",
+      "target": [
+        "AppImage"
+      ],
+      "category": "Utility"
+    },
+    "extraResources": [
+      {
+        "from": "../docker-compose.release.yml",
+        "to": "docker-compose.release.yml"
+      }
+    ]
+  }
+}

@@ -76,6 +76,9 @@
           "options": {
             "tsConfig": "tsconfig.spec.json",
             "inlineStyleLanguage": "scss",
+            "polyfills": [
+              "src/polyfills.ts"
+            ],
             "assets": [
               "src/logo.ico",
               "src/assets",

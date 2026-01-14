@@ -10,6 +10,10 @@
   justify-content: center;
   z-index: 1000;
   animation: fadeIn 0.2s ease-out;
+
+  // if some global styles keep the element 'visible' after Angular removes it,
+  // this ensures it doesn't block interactions.
+  pointer-events: auto;
 }
 
 .dialog-content {
@@ -30,11 +34,11 @@
     max-width: none;
     max-height: none;
     border-radius: 0;
-    border: none; 
+    border: none;
     display: flex;
     flex-direction: column;
 
-    padding-top: env(safe-area-inset-top); 
+    padding-top: env(safe-area-inset-top);
     padding-bottom: env(safe-area-inset-bottom);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
@@ -93,4 +97,14 @@
     transform: translateY(0);
     opacity: 1;
   }
+}
+
+:host {
+  display: contents;
+}
+
+// Defensive: if any consumer uses [hidden] instead of *ngIf in the future
+.dialog-overlay[hidden] {
+  display: none !important;
+  pointer-events: none !important;
 }

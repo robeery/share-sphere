@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-describe('FileList', () => {
-  let component: FileList;
-  let fixture: ComponentFixture<FileList>;
+import { FileListComponent } from './file-list';
+
+describe('FileListComponent', () => {
+  let component: FileListComponent;
+  let fixture: ComponentFixture<FileListComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FileList]
+      imports: [FileListComponent]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(FileList);
+    fixture = TestBed.createComponent(FileListComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

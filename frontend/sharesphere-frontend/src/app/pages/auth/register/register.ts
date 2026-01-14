@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, AbstractControl } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../services/auth';
+import { describeHttpError } from '../../../shared/http-error.util';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink], 
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './register.html',
   styleUrl: './register.scss'
 })
@@ -48,14 +49,14 @@ export class RegisterComponent {
     if (this.registerForm.invalid) {
       return;
     }
-    this.authService.register(this.registerForm.value).subscribe({  
+    this.authService.register(this.registerForm.value).subscribe({
       next: (response) => {
         console.log('Registration successful:', response);
         this.router.navigate(['/login']);
       },
       error: (error) => {
         console.error('Registration failed:', error);
-        alert('Registration failed. Please try again.');
+        alert(`Registration failed: ${describeHttpError(error)}`);
       }
     });
   }

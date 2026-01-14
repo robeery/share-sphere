@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { MfaSetupComponent } from '../../components/mfa-setup/mfa-setup';
 import { ThemeService } from '../../services/theme.service';
+import { ApiConfigService } from '../../services/api-config.service';
 
 @Component({
   selector: 'app-profile',
@@ -20,7 +21,11 @@ export class ProfileComponent implements OnInit {
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
   private themeService = inject(ThemeService);
-  private apiUrl = 'http://localhost:8080/api/users';
+  private apiConfig = inject(ApiConfigService);
+
+  private get apiUrl(): string {
+    return this.apiConfig.api('/api/users');
+  }
 
   userInfo: any = null;
   stats = {
