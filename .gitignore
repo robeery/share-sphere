@@ -1,7 +1,6 @@
 .idea/modules.xml
 .idea/vcs.xml
 .idea/sharesphere.iml
-.env
 
 # --- IDE / OS ---
 .idea/
@@ -10,7 +9,7 @@
 Thumbs.db
 
 # --- Env / secrets ---
-.env
+# .env (covered by patterns below)
 **/.env
 **/.env.*
 **/aws-credentials.txt
@@ -37,10 +36,20 @@ Thumbs.db
 **/target/
 
 # --- Electron builder outputs ---
+launcher/dist/
 launcher/release/
 launcher/win-unpacked/
-launcher/**/builder-effective-config.yaml
-launcher/**/builder-debug.yml
+launcher/**/*.exe
+launcher/**/*.tar
+launcher/**/*.zip
+
+# electron-builder caches
+launcher/.cache/
+launcher/.electron/
+
+# --- Docker/runtime data ---
+**/.docker/
+**/data/
 
 # --- Logs / temp ---
 **/*.log
