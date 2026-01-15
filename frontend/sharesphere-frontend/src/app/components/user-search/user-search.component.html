@@ -10,7 +10,7 @@
         (blur)="closeResults()"
         (focus)="showResults = searchResults.length > 0"
       />
-      <span class="search-icon">🔍</span>
+      <span class="search-icon"><img src="/glass.svg" class="img-dynamic btn-icons" alt="Members Icon" width="15" height="15"></span>
       @if (isSearching) {
         <span class="loading-spinner"></span>
       }
@@ -50,7 +50,7 @@
     @if (showResults && searchResults.length === 0 && searchQuery.length >= 2 && !isSearching) {
       <div class="search-results">
         <div class="no-results">
-          <span class="no-results-icon">🔍</span>
+          <span class="no-results-icon"><img src="/glass.svg" class="img-dynamic btn-icons" alt="Members Icon" width="15" height="15"></span>
           <p>No users found for "{{ searchQuery }}"</p>
           <small>Try searching by email or name</small>
         </div>
@@ -60,7 +60,7 @@
     <!-- Search Hint -->
     @if (!showResults && searchQuery.length === 0) {
       <div class="search-hint">
-        <small>💡 Start typing to search users by email or name</small>
+        <small><img src="/bulb.svg" class="img-dynamic btn-icons" alt="Members Icon" width="15" height="15"> &nbsp;Start typing to search users by email or name</small>
       </div>
     }
   </div>

@@ -130,3 +130,27 @@ body {
   filter: brightness(0) saturate(100%) var(--color-hue);  
   transition: filter 0.3s ease;
 }
+
+.svg-red {
+  filter: invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+  
+  &:hover {
+    filter: brightness(1.2) invert(27%) sepia(51%) saturate(2878%) hue-rotate(346deg) brightness(104%) contrast(97%);
+  }
+}
+
+.svg-green {
+  filter: invert(48%) sepia(79%) saturate(2476%) hue-rotate(86deg) brightness(118%) contrast(119%);
+
+  &:hover {
+    filter: brightness(1.1) invert(48%) sepia(79%) saturate(2476%) hue-rotate(86deg) brightness(118%) contrast(119%);
+  }
+}
+
+.svg-warning {
+  filter: invert(85%) sepia(74%) saturate(952%) hue-rotate(351deg) brightness(103%) contrast(104%);
+
+  &:hover {
+    filter: brightness(1.1) invert(85%) sepia(74%) saturate(952%) hue-rotate(351deg) brightness(103%) contrast(104%);
+  }
+}

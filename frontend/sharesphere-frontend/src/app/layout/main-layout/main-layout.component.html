@@ -46,8 +46,16 @@
                   <span class="expand-arrow" *ngIf="item.type === 'FOLDER'">
                     {{ item.isExpanded ? '▼' : '▶' }}
                   </span>
-                  <span class="item-icon">{{ item.id === -1 ? '🌐' : (item.type === 'FOLDER' ? '📁' : getFileIcon(item.fileType)) }}</span>
-                  <span class="item-name">{{ item.name }}</span>
+                    <span class="item-icon">
+                      @if (item.id === -1) {
+                        <img src="/sphere.svg" class="img-dynamic btn-icons" alt="Sphere Icon" width="20" height="20">
+                      } @else if (item.type === 'FOLDER') {
+                        <img src="/files.svg" class="img-dynamic btn-icons" alt="Files Icon" width="20" height="20">
+                      } @else {
+                        <img [src]="getFileIcon(item.fileType)" class="img-dynamic btn-icons" alt="File Icon" width="20" height="20">
+                      }
+                    </span>                  
+                    <span class="item-name">{{ item.name }}</span>
                 </div>
 
                 <!-- Nested children -->
@@ -58,7 +66,14 @@
                         <span class="expand-arrow" *ngIf="child.type === 'FOLDER'">
                           {{ child.isExpanded ? '▼' : '▶' }}
                         </span>
-                        <span class="item-icon">{{ child.type === 'FOLDER' ? '📁' : getFileIcon(child.fileType) }}</span>
+                        <span class="item-icon">
+                          <img 
+                            [src]="child.type === 'FOLDER' ? '/folders.svg' : '/files.svg'" 
+                            class="img-dynamic btn-icons" 
+                            alt="Icon" 
+                            width="20" 
+                            height="20">
+                        </span>
                         <span class="item-name">{{ child.name }}</span>
                       </div>
 
@@ -69,7 +84,14 @@
                             <span class="expand-arrow" *ngIf="subchild.type === 'FOLDER'">
                               {{ subchild.isExpanded ? '▼' : '▶' }}
                             </span>
-                            <span class="item-icon">{{ subchild.type === 'FOLDER' ? '📁' : getFileIcon(subchild.fileType) }}</span>
+                            <span class="item-icon">
+                              <img 
+                                [src]="subchild.type === 'FOLDER' ? '/folders.svg' : '/files.svg'" 
+                                class="img-dynamic btn-icons" 
+                                alt="Icon" 
+                                width="20" 
+                                height="20">
+                            </span>
                             <span class="item-name">{{ subchild.name }}</span>
                           </div>
 
@@ -80,7 +102,14 @@
                                 <span class="expand-arrow" *ngIf="deepchild.type === 'FOLDER'">
                                   {{ deepchild.isExpanded ? '▼' : '▶' }}
                                 </span>
-                                <span class="item-icon">{{ deepchild.type === 'FOLDER' ? '📁' : getFileIcon(deepchild.fileType) }}</span>
+                                    <span class="item-icon">
+                                      <img 
+                                        [src]="deepchild.type === 'FOLDER' ? '/folders.svg' : '/files.svg'" 
+                                        class="img-dynamic btn-icons" 
+                                        alt="Icon" 
+                                        width="20" 
+                                        height="20">
+                                    </span>
                                 <span class="item-name">{{ deepchild.name }}</span>
                               </div>
 
@@ -91,7 +120,14 @@
                                     <span class="expand-arrow" *ngIf="verydeepchild.type === 'FOLDER'">
                                       {{ verydeepchild.isExpanded ? '▼' : '▶' }}
                                     </span>
-                                    <span class="item-icon">{{ verydeepchild.type === 'FOLDER' ? '📁' : getFileIcon(verydeepchild.fileType) }}</span>
+                                        <span class="item-icon">
+                                          <img 
+                                            [src]="verydeepchild.type === 'FOLDER' ? '/folders.svg' : '/files.svg'" 
+                                            class="img-dynamic btn-icons" 
+                                            alt="Icon" 
+                                            width="20" 
+                                            height="20">
+                                        </span>
                                     <span class="item-name">{{ verydeepchild.name }}</span>
                                   </div>
                                 </li>

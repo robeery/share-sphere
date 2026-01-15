@@ -15,10 +15,10 @@
         <div class="header-actions">
           @if (canManageSphere) {
             <button class="action-btn" (click)="editSphere()" title="Edit Sphere">
-              Edit
+              <img src="/edit.svg" class="img-text btn-icons" alt="Edit Icon" width="13" height="13">Edit
             </button>
             <button class="delete-btn danger" (click)="deleteSphere()" title="Delete Sphere">
-              Delete
+              <img src="/delete.svg" class="img-text btn-icons" alt="Delete Icon" width="15" height="13">Delete
             </button>
           }
         </div>
@@ -31,13 +31,13 @@
           <p class="description">{{ sphere.description }}</p>
           <div class="sphere-meta">
             <span class="meta-item">
-              {{ sphere.memberCount }} members
+              <img src="/members.svg" class="img-text btn-icons" alt="Members Icon" width="15" height="15"> {{ sphere.memberCount }} members
             </span>
             <span class="meta-item">
-              {{ sphere.documentCount }} documents
+              <img src="/files.svg" class="img-text btn-icons" alt="Members Icon" width="15" height="15"> {{ sphere.documentCount }} documents
             </span>
             <span class="meta-item">
-              Created {{ formatDate(sphere.createdAt) }}
+              <img src="/calendar.svg" class="img-text btn-icons" alt="Members Icon" width="15" height="15"> Created {{ formatDate(sphere.createdAt) }}
             </span>
             <span class="role-badge" [class]="getRoleBadgeClass(sphere.role)">
               {{ sphere.role }}
@@ -53,21 +53,21 @@
         [class.active]="activeTab === 'overview'"
         (click)="setActiveTab('overview')"
       >
-        Overview
+       <img src="/calendar.svg" class="img-text btn-icons" alt="Overview Icon" width="15" height="15"> Overview
       </button>
       <button
         class="tab"
         [class.active]="activeTab === 'members'"
         (click)="setActiveTab('members')"
       >
-        Members ({{ sphere.memberCount }})
+        <img src="/members.svg" class="img-text btn-icons" alt="Members Icon" width="15" height="15"> Members ({{ sphere.memberCount }})
       </button>
       <button
         class="tab"
         [class.active]="activeTab === 'documents'"
         (click)="setActiveTab('documents')"
       >
-        Documents ({{ sphere.documentCount }})
+       <img src="/files.svg" class="img-text btn-icons" alt="Files Icon" width="15" height="15"> Documents ({{ sphere.documentCount }})
       </button>
     </div>
 
@@ -79,16 +79,18 @@
             <div class="stats-grid">
               <div class="stat-card">
                 <div style="display: flex; justify-content: center; margin: 10px 0;">
-                  <img src="/ss_joined.png" class="img-dynamic" alt="Spheres Joined" width="100">
+                  <img src="/members.svg" class="img-dynamic btn-icons" alt="Members Icon" width="100" height="100">
                 </div>
                 <div class="stat-content">
                   <div class="stat-value">{{ sphere.memberCount }}</div>
-                  <div class="stat-label">Total Members</div>
+                  <div class="stat-label">
+                    Total Members
+                  </div>
                 </div>
               </div>
               <div class="stat-card">
                 <div style="display: flex; justify-content: center; margin: 10px 0;">
-                  <img src="/ss_uploaded.png" class="img-dynamic" alt="Files Uploaded" width="100">
+                 <img src="/files.svg" class="img-dynamic btn-icons" alt="Files Icon" width="80" height="80">
                 </div>
                 <div class="stat-content">
                   <div class="stat-value">{{ sphere.documentCount }}</div>
@@ -97,7 +99,7 @@
               </div>
               <div class="stat-card">
                 <div style="display: flex; justify-content: center; margin: 10px 0;">
-                  <img src="/ss_owned.png" class="img-dynamic" alt="Owner" width="100">
+                  <img src="/owned.svg" class="img-dynamic btn-icons" alt="Owned Icon" width="100" height="100">
                 </div>
                 <div class="stat-content">
                   <div class="stat-value">{{ sphere.owner.firstName }}</div>
@@ -256,7 +258,7 @@
 
       @if (toast.type === 'CONFIRM_DELETE') {
         <div class="popup-header">
-          <span class="title">⚠️ {{ toast.title }}</span>
+          <span class="title"><img src="/warning.svg" class="img-dynamic btn-icons" alt="Warning Icon" width="30" height="30"> {{ toast.title }}</span>
         </div>
         <div class="popup-body">
           {{ toast.message }}
@@ -289,7 +291,7 @@
 
       @if (toast.type === 'EDIT_SPHERE') {
         <div class="popup-header">
-          <span class="title">{{ toast.title }}</span>
+          <span class="title"><img src="/edit.svg" class="img-text btn-icons" alt="Edit Icon" width="20" height="20">{{ toast.title }}</span>
         </div>
         <div class="popup-body">
           <label class="input-label">Sphere Name</label>
@@ -315,7 +317,7 @@
 
       @if (toast.type === 'CONFIRM_DELETE_SPHERE') {
         <div class="popup-header">
-          <span class="title">⚠️ {{ toast.title }}</span>
+          <span class="title"><img src="/warning.svg" class="img-dynamic btn-icons" alt="Warning Icon" width="30" height="30"> {{ toast.title }}</span>
         </div>
         <div class="popup-body">
           {{ toast.message }}
@@ -328,7 +330,7 @@
 
       @if (toast.type === 'CONFIRM_REMOVE_MEMBER') {
         <div class="popup-header">
-          <span class="title">⚠️ {{ toast.title }}</span>
+          <span class="title"><img src="/warning.svg" class="img-dynamic btn-icons" alt="Warning Icon" width="30" height="30"> {{ toast.title }}</span>
         </div>
         <div class="popup-body">
           {{ toast.message }}
@@ -341,14 +343,20 @@
 
       @if (toast.type === 'SUCCESS' || toast.type === 'ERROR') {
         <div class="popup-content-simple">
-          <span class="icon">{{ toast.type === 'SUCCESS' ? '✅' : '❌' }}</span>
+          <span class="icon">
+            @if (toast.type === 'SUCCESS') {
+              <img src="/check.svg" class="svg-green btn-icons" alt="Check Icon" width="30" height="30">
+            } @else {
+              <img src="/wrong.svg" class="svg-red btn-icons" alt="Error Icon" width="30" height="30">
+            }
+          </span>
           <span class="message">{{ toast.title }}</span>
         </div>
       }
 
       @if (toast.type === 'CHANGE_ROLE') {
       <div class="popup-header">
-        <span class="title">{{ toast.title }}</span>
+        <span class="title"><img src="/members.svg" class="img-dynamic btn-icons" alt="Members Icon" width="50" height="50">{{ toast.title }}</span>
       </div>
       
       <div class="popup-body">

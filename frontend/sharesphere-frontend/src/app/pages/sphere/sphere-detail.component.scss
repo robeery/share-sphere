@@ -86,6 +86,18 @@ $gradient: var(--gradient-primary);
   gap: 8px;
 }
 
+.btn-icons {
+  display: flex;
+  gap: 8px;
+}
+
+.img-text {
+  margin-right: 8px;
+  display: inline-flex;
+  align-items: center;
+  filter: brightness(0) invert(1);
+}
+
 .action-btn {
   padding: 8px 16px;
   background: var(--gradient-primary);
@@ -977,7 +989,7 @@ $gradient: var(--gradient-primary);
 
 .popup-subtitle {
   margin: 0 0 12px 0;
-  color: #6b778c;
+  color: var(--text-secondary);
   font-size: 0.9rem;
 }
 
@@ -1027,7 +1039,7 @@ $gradient: var(--gradient-primary);
 
   .role-desc {
     font-size: 0.75rem;
-    color: #6b778c;
+    color: var(--text-secondary);
   }
 }
 

@@ -91,7 +91,7 @@
     <!-- Empty State -->
     @if (selectedUsers.length === 0) {
       <div class="empty-state">
-        <div class="empty-icon">👥</div>
+        <img src="/members.svg" class="img-dynamic empty-svg" alt="Users Icon" width="100" height="100">
         <h3>No users selected yet</h3>
         <p>Search for users above to add them to your sphere</p>
       </div>
@@ -106,9 +106,14 @@
          [class.error-mode]="toast.type === 'ERROR'" 
          (click)="$event.stopPropagation()"> <div class="popup-content-simple">
         <span class="icon">
-          {{ toast.type === 'SUCCESS' ? '✅' : '❌' }}
+          <span class="icon">
+            @if (toast.type === 'SUCCESS') {
+              <img src="/check.svg" class="svg-green btn-icons" alt="Check Icon" width="30" height="30">
+            } @else {
+              <img src="/wrong.svg" class="svg-red btn-icons" alt="Error Icon" width="30" height="30">
+            }
+          </span>
         </span>
-        
         <span class="message-text">{{ toast.title }}</span>
       </div>
     </div>
