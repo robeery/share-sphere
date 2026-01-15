@@ -44,4 +44,5 @@ Meet the team behind the project:
 * **Popovici Luka** – *Backend & Cloud Infrastructure (AWS) Developer*
 
 ---
-*© 2026 Spheres Team. All rights reserved.*
+*© 2026 Paw Pow. All rights reserved.*
+
