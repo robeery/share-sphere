@@ -412,15 +412,15 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
     this.helpState.title = 'Help & About';
     this.helpState.content = `
       <div class="help-section">
-        <h3>🌐 Spheres</h3>
+        <h3><img src="/sphere.svg" class="img-dynamic btn-icons" alt="Sphere Icon" width="20" height="20"> Spheres</h3>
         <p>Spheres are your main workspaces. You can create different spheres for different projects or teams.</p>
       </div>
       <div class="help-section">
-        <h3>📂 Explorer</h3>
+        <h3><img src="/folders.svg" class="img-dynamic btn-icons" alt="Folder Icon" width="20" height="20"> Explorer</h3>
         <p>Use the sidebar Explorer to navigate through folders and files quickly without leaving the current page.</p>
       </div>
       <div class="help-section">
-        <h3>👥 Roles & Permissions</h3>
+        <h3><img src="/members.svg" class="img-dynamic btn-icons" alt="Members Icon" width="20" height="20"> Roles & Permissions</h3>
         <ul>
           <li><strong>Owner:</strong> Owns the sphere, remove people, edit and upload files.</li>
           <li><strong>Admin:</strong> Can assign roles, remove people, edit and upload files.</li>
@@ -429,7 +429,7 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
         </ul>
       </div>
       <div class="help-section">
-        <h3>🤝 About Us</h3>
+        <h3><img src="/owned.svg" class="img-dynamic btn-icons" alt="Owner Icon" width="20" height="20"> About Us</h3>
         <ul>
           <li><strong>Grigoraș Robert:</strong> Team leader and fullstack (frontend oriented) developer.</li>
           <li><strong>Macovei Răzvan:</strong> Fullstack (backend oriented) developer.</li>
